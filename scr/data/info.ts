@@ -283,3 +283,10 @@ export const DANGEROUS_ENTITIES = new Set<string>([
     "minecraft:tripod_camera",
     "minecraft:fireworks_rocket"
 ]);
+
+export const LIQUID_BLOCKS = new Set<string>([
+    "minecraft:water",
+    "minecraft:flowing_water",
+    "minecraft:lava",
+    "minecraft:flowing_lava"
+]);

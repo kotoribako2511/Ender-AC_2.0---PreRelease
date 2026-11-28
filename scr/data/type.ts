@@ -250,6 +250,7 @@ export class ACPlayer {
     public cps: number[];
     public swingTicks: number[];
     public Nofall: NofallData;
+    public nofallCheckStartY?: number;
     public InstaBreak: InstaBreak[];
     public AutoTotem: AutoTotem;
     public joinBypass: joinBypass;
@@ -294,6 +295,7 @@ export class ACPlayer {
             consecutiveDownTicks: 0,
             fallingTicks: 0,
         };
+        this.nofallCheckStartY = undefined;
         this.InstaBreak = [];
         this.AutoTotem = { AutoTotemArr: [], Activation: false, lastOffhand: false, lastMainhand: false, Tick: NaN };
         this.lastActiveTick = 0;

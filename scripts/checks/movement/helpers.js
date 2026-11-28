@@ -1,11 +1,14 @@
 import { EquipmentSlot } from "@minecraft/server";
 import { PunishmentManager } from "../../util/util.js";
-import { NON_FULL_BLOCK } from "../../data/info.js";
+import { LIQUID_BLOCKS, NON_FULL_BLOCK } from "../../data/info.js";
 import { safeGet } from "../../util/safe.js";
 import { getCachedBlock } from "../../util/blockCache.js";
 export const rollback = (player, loc) => PunishmentManager.rollback(player, loc);
 export function safeGetBlock(dim, x, y, z) {
     return getCachedBlock(dim, x, y, z);
+}
+export function isLiquidId(id) {
+    return id !== undefined && LIQUID_BLOCKS.has(id);
 }
 export function isNonEmptyBlock(block) {
     if (!block?.isValid)

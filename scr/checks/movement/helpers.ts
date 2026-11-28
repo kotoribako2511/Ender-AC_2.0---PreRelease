@@ -1,6 +1,6 @@
 import { Player, EquipmentSlot, Vector3, Block, Dimension } from "@minecraft/server";
 import { PunishmentManager } from "../../util/util.js";
-import { NON_FULL_BLOCK } from "../../data/info.js";
+import { LIQUID_BLOCKS, NON_FULL_BLOCK } from "../../data/info.js";
 import { safeGet } from "../../util/safe.js";
 import { getCachedBlock } from "../../util/blockCache.js";
 
@@ -8,6 +8,10 @@ export const rollback = (player: Player, loc?: Vector3) => PunishmentManager.rol
 
 export function safeGetBlock(dim: Dimension, x: number, y: number, z: number): Block | undefined {
     return getCachedBlock(dim, x, y, z);
+}
+
+export function isLiquidId(id: string | undefined): boolean {
+    return id !== undefined && LIQUID_BLOCKS.has(id);
 }
 
 export function isNonEmptyBlock(block: Block | undefined): boolean {
