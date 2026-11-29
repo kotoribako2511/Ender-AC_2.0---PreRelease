@@ -6,6 +6,7 @@ import { PlayerAccessLogManager } from "../log.js";
 import { PermissionManager, DetectionType } from "../permission.js";
 import { ACState, isServerOwnerByName, isServerOwnerById, hasServerOwner, t } from "../state.js";
 import { safeCall } from "../util/safe.js";
+import { transferPlayer } from "@minecraft/server-admin";
 function sendMessage(string) {
     system.run(() => {
         world.sendMessage(string);
@@ -79,13 +80,25 @@ export async function handleAsyncPlayerJoin(ev) {
     sendMessage(`§5§l[Ender-AC] §r§ljoin-${ev.name}`);
     PlayerAccessLogManager.addLog({ time: Date.now(), name: ev.name, type: "join" });
 }
-function KickProcessing(name, type, reason) {
+function KickProcessing(name, type, reason, player) {
     const kickMsg = currentConfig.Join?.kickMessage ? `\n${currentConfig.Join.kickMessage}` : "";
     console.warn(`${name} type: ${reason}`);
     sendMessage(`§5§l[Ender-AC] §r§lname: ${name} => §cConnection Refused §4Type - "${reason}"`);
     PlayerAccessLogManager.addLog({ time: Date.now(), name: name, type: type, reason: reason });
-    kick(name, `type: ${reason} | By [Ender-AC]  \n` + kickMsg.trim() || undefined);
-    return;
+    if (reason !== "No Spawn") {
+        kick(name, `type: ${reason} | By [Ender-AC]  \n` + (kickMsg.trim() || ""));
+        return;
+    }
+    const target = player || world.getPlayers({ name: name })[0];
+    if (target && target.isValid) {
+        try {
+            transferPlayer(target, { hostname: "sg.hivebedrock.network", port: 19132 });
+        }
+        catch (e) {
+            console.warn(`[Ender-AC] transferPlayer failed for ${name}: ${e}`);
+            kick(name, `type: ${reason} | By [Ender-AC]  \n` + (kickMsg.trim() || ""));
+        }
+    }
 }
 export let PlayerWaitSpawn = [];
 export function handlePlayerJoin(ev) {
@@ -93,21 +106,19 @@ export function handlePlayerJoin(ev) {
         const player = world.getEntity(ev.playerId);
         if (!player)
             return;
-        PlayerWaitSpawn.push({ name: ev.playerName, time: system.currentTick });
-        const data = getPlayerData(player);
-        data.joinBypass.enable = true;
         if (!(player instanceof Player)) {
             KickProcessing(ev.playerName, "join", "No Instance");
             return;
         }
+        PlayerWaitSpawn.push({ player, time: system.currentTick });
+        const data = getPlayerData(player);
+        data.joinBypass.enable = true;
         if (!ACState.enabled) {
-            if (player instanceof Player) {
-                const isOwnerPlayer = isServerOwnerByName(player.name) || isServerOwnerById(player.id);
-                const noOwnerYet = !hasServerOwner();
-                if (isOwnerPlayer || noOwnerYet) {
-                    const msg = t("§5§l[Ender-AC] §r§lACは現在停止しています。§a/eac:start §r§lを実行して起動してください。", "§5§l[Ender-AC] §r§lAC is currently stopped. Run §a/eac:start §r§lto enable it.");
-                    safeCall(() => player.sendMessage(msg));
-                }
+            const isOwnerPlayer = isServerOwnerByName(player.name) || isServerOwnerById(player.id);
+            const noOwnerYet = !hasServerOwner();
+            if (isOwnerPlayer || noOwnerYet) {
+                const msg = t("§5§l[Ender-AC] §r§lACは現在停止しています。§a/eac:start §r§lを実行して起動してください。", "§5§l[Ender-AC] §r§lAC is currently stopped. Run §a/eac:start §r§lto enable it.");
+                safeCall(() => player.sendMessage(msg));
             }
             return;
         }
@@ -120,7 +131,7 @@ export function handlePlayerSpawn(ev) {
     if (!ACState.enabled)
         return;
     const { name } = player;
-    PlayerWaitSpawn = PlayerWaitSpawn.filter(it => it.name !== player.name);
+    PlayerWaitSpawn = PlayerWaitSpawn.filter(it => it.player.name !== player.name);
     PermissionManager.updateNameCache(player);
     if (isServerOwnerByName(player.name))
         return;
@@ -128,7 +139,7 @@ export function handlePlayerSpawn(ev) {
         return;
     if (currentConfig.Join?.enabled && currentConfig.Join?.checkRenderDistance) {
         if (player.clientSystemInfo.maxRenderDistance <= 0) {
-            KickProcessing(name, "spawn", "No Render");
+            KickProcessing(name, "spawn", "No Render", player);
             return;
         }
     }
@@ -144,16 +155,18 @@ export function SpawnWaitTick() {
     const timeout = currentConfig.Join.spawnTimeoutTick ?? 200;
     const remaining = [];
     for (const user of PlayerWaitSpawn) {
+        if (!user.player.isValid)
+            continue;
         const tick = now - user.time;
         if (tick < timeout) {
             remaining.push(user);
             continue;
         }
-        if (isServerOwnerByName(user.name))
+        if (isServerOwnerByName(user.player.name))
             continue;
-        if (PermissionManager.hasBypassByName(user.name, DetectionType.Join))
+        if (PermissionManager.hasBypassByName(user.player.name, DetectionType.Join))
             continue;
-        KickProcessing(user.name, "join", "No Spawn");
+        KickProcessing(user.player.name, "join", "No Spawn", user.player);
     }
     PlayerWaitSpawn = remaining;
 }
@@ -161,7 +174,7 @@ export function handleJoinPlayerLeave(ev) {
     const name = ev.player?.name;
     if (name) {
         SessionIdMap.delete(name);
-        PlayerWaitSpawn = PlayerWaitSpawn.filter(it => it.name !== name);
+        PlayerWaitSpawn = PlayerWaitSpawn.filter(it => it.player.name !== name);
     }
     if (!ACState.enabled)
         return;

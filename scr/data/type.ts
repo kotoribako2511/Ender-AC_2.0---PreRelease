@@ -121,6 +121,11 @@ export interface joinBypass {
     enable: boolean;
 }
 
+export interface PlayerWaitSpwan {
+    player: Player;
+    time: number;
+}
+
 export interface DetectionBypassConfig {
     owner: boolean;
     admin: boolean;

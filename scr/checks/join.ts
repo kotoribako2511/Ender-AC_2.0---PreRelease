@@ -1,4 +1,4 @@
-import { world, system, Player, PlayerJoinAfterEvent, PlayerSpawnAfterEvent, PlayerLeaveAfterEvent, PlayerLeaveBeforeEvent } from "@minecraft/server";
+import { world, system, Player, PlayerJoinAfterEvent, PlayerSpawnAfterEvent, PlayerLeaveBeforeEvent } from "@minecraft/server";
 import { kick } from "../command/command.js";
 import { SessionIdMap, currentConfig, WhitelistManager, BanManager } from "../data/config.js";
 import { getPlayerData } from "../util/util.js";
@@ -6,7 +6,8 @@ import { PlayerAccessLogManager } from "../log.js";
 import { PermissionManager, DetectionType } from "../permission.js";
 import { ACState, isServerOwnerByName, isServerOwnerById, hasServerOwner, t } from "../state.js";
 import { safeCall } from "../util/safe.js";
-import { AsyncPlayerJoinBeforeEvent  } from "@minecraft/server-admin";
+import { AsyncPlayerJoinBeforeEvent, transferPlayer } from "@minecraft/server-admin";
+import { PlayerWaitSpwan } from "../data/type.js";
 
 function sendMessage(string: string) {
     system.run(() => {
@@ -86,18 +87,26 @@ export async function handleAsyncPlayerJoin(ev: AsyncPlayerJoinBeforeEvent): Pro
     PlayerAccessLogManager.addLog({ time: Date.now(), name: ev.name, type: "join" });
 }
 
-function KickProcessing(name: string, type: "spawn" | "join" | "leave" | "denied", reason: string) {
+function KickProcessing(name: string, type: "spawn" | "join" | "leave" | "denied", reason: string, player?: Player) {
     const kickMsg = currentConfig.Join?.kickMessage ? `\n${currentConfig.Join.kickMessage}` : "";
     console.warn(`${name} type: ${reason}`);
     sendMessage(`§5§l[Ender-AC] §r§lname: ${name} => §cConnection Refused §4Type - "${reason}"`);
     PlayerAccessLogManager.addLog({ time: Date.now(), name: name, type: type, reason: reason });
-    kick(name, `type: ${reason} | By [Ender-AC]  \n` + kickMsg.trim() || undefined);
-    return;
-}
 
-interface PlayerWaitSpwan {
-    name: string;
-    time: number;
+    if (reason !== "No Spawn") {
+        kick(name, `type: ${reason} | By [Ender-AC]  \n` + (kickMsg.trim() || ""));
+        return;
+    }
+
+    const target = player || world.getPlayers({ name: name })[0];
+    if (target && target.isValid) {
+        try {
+            transferPlayer(target, { hostname: "sg.hivebedrock.network", port: 19132 });
+        } catch (e) {
+            console.warn(`[Ender-AC] transferPlayer failed for ${name}: ${e}`);
+            kick(name, `type: ${reason} | By [Ender-AC]  \n` + (kickMsg.trim() || ""));
+        }
+    }
 }
 
 export let PlayerWaitSpawn: PlayerWaitSpwan[] = [];
@@ -106,31 +115,28 @@ export function handlePlayerJoin(ev: PlayerJoinAfterEvent): void {
     system.run(() => {
         const player = world.getEntity(ev.playerId);
         if (!player) return;
-        
-        PlayerWaitSpawn.push({ name: ev.playerName, time: system.currentTick });
-        const data = getPlayerData(player as Player);
-        data.joinBypass.enable = true;
 
         if (!(player instanceof Player)) {
             KickProcessing(ev.playerName, "join", "No Instance");
             return;
         }
 
+        PlayerWaitSpawn.push({ player, time: system.currentTick });
+        const data = getPlayerData(player);
+        data.joinBypass.enable = true;
+
         if (!ACState.enabled) {
-            if (player instanceof Player) {
-                const isOwnerPlayer = isServerOwnerByName(player.name) || isServerOwnerById(player.id);
-                const noOwnerYet = !hasServerOwner();
-                if (isOwnerPlayer || noOwnerYet) {
-                    const msg = t(
-                        "§5§l[Ender-AC] §r§lACは現在停止しています。§a/eac:start §r§lを実行して起動してください。",
-                        "§5§l[Ender-AC] §r§lAC is currently stopped. Run §a/eac:start §r§lto enable it."
-                    );
-                    safeCall(() => player.sendMessage(msg));
-                }
+            const isOwnerPlayer = isServerOwnerByName(player.name) || isServerOwnerById(player.id);
+            const noOwnerYet = !hasServerOwner();
+            if (isOwnerPlayer || noOwnerYet) {
+                const msg = t(
+                    "§5§l[Ender-AC] §r§lACは現在停止しています。§a/eac:start §r§lを実行して起動してください。",
+                    "§5§l[Ender-AC] §r§lAC is currently stopped. Run §a/eac:start §r§lto enable it."
+                );
+                safeCall(() => player.sendMessage(msg));
             }
             return;
         }
-
     });
 }
 
@@ -139,7 +145,7 @@ export function handlePlayerSpawn(ev: PlayerSpawnAfterEvent): void {
     if (!player.isValid) return;
     if (!ACState.enabled) return;
     const { name } = player;
-    PlayerWaitSpawn = PlayerWaitSpawn.filter(it => it.name !== player.name);
+    PlayerWaitSpawn = PlayerWaitSpawn.filter(it => it.player.name !== player.name);
 
     PermissionManager.updateNameCache(player);
 
@@ -149,7 +155,7 @@ export function handlePlayerSpawn(ev: PlayerSpawnAfterEvent): void {
 
     if (currentConfig.Join?.enabled && currentConfig.Join?.checkRenderDistance) {
         if (player.clientSystemInfo.maxRenderDistance <= 0) {
-            KickProcessing(name, "spawn", "No Render");
+            KickProcessing(name, "spawn", "No Render", player);
             return;
         }
     }
@@ -165,6 +171,8 @@ export function SpawnWaitTick() {
     const remaining: PlayerWaitSpwan[] = [];
 
     for (const user of PlayerWaitSpawn) {
+        if (!user.player.isValid) continue;
+
         const tick = now - user.time;
 
         if (tick < timeout) {
@@ -172,10 +180,10 @@ export function SpawnWaitTick() {
             continue;
         }
 
-        if (isServerOwnerByName(user.name)) continue;
-        if (PermissionManager.hasBypassByName(user.name, DetectionType.Join)) continue;
+        if (isServerOwnerByName(user.player.name)) continue;
+        if (PermissionManager.hasBypassByName(user.player.name, DetectionType.Join)) continue;
 
-        KickProcessing(user.name, "join", "No Spawn");
+        KickProcessing(user.player.name, "join", "No Spawn", user.player);
     }
 
     PlayerWaitSpawn = remaining;
@@ -185,7 +193,7 @@ export function handleJoinPlayerLeave(ev: PlayerLeaveBeforeEvent): void {
     const name = ev.player?.name;
     if (name) {
         SessionIdMap.delete(name);
-        PlayerWaitSpawn = PlayerWaitSpawn.filter(it => it.name !== name);
+        PlayerWaitSpawn = PlayerWaitSpawn.filter(it => it.player.name !== name);
     }
     if (!ACState.enabled) return;
     PlayerAccessLogManager.addLog({ time: Date.now(), name: name ?? "?", type: "leave" });
