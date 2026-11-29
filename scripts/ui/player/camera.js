@@ -1,25 +1,32 @@
 import { system } from "@minecraft/server";
-import { ActionFormData } from "@minecraft/server-ui";
-import { currentConfig } from "../../data/config.js";
-import { t } from "../../state.js";
-import { safeCall } from "../../util/safe.js";
+import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 const observeTasks = new Map();
 export class PlayerCameraUI {
-    static showObserveMenu(admin, target, back) {
+    static showObserveMenu(admin, target, back, retryCount = 0) {
         if (!target.isValid) {
-            admin.sendMessage(`${currentConfig.System.prefix} ` + t("§cプレイヤーが見つかりません。", "§cPlayer not found."));
+            admin.sendMessage("§cプレイヤーが見つかりません。");
             return back();
         }
         new ActionFormData()
-            .title(t(`§l${target.name} を観察`, `§lObserve ${target.name}`))
-            .body(t(`§7対象: §e${target.name}\n§7カメラ視点を選択してください。\n観察を終了する場合もう一度このフォームを開き終了してください`, `§7Target: §e${target.name}\n§7Select camera view. \nWhen you finish the observation, open this form one more time to complete it.`))
-            .button(t("§l一人称視点（対象の目線）", "§lFirst-person view (target's eyes)"))
-            .button(t("§l三人称視点（後方追従）", "§lThird-person view (follow from behind)"))
-            .button(t("§c§l観察を終了", "§c§lStop Observing"))
-            .button(t("§l戻る", "§lBack"))
+            .title(`§l${target.name} を観察`)
+            .body(`§7対象: §e${target.name}\n§7カメラ視点を選択してください。\n観察を終了する場合もう一度このフォームを開き終了してください。`)
+            .button("§l一人称視点（対象の目線）")
+            .button("§l三人称視点（後方追従）")
+            .button("§c§l観察を終了")
+            .button("§l戻る")
             .show(admin)
-            .then(({ canceled, selection }) => {
-            if (canceled || selection === undefined)
+            .then((response) => {
+            if (response.canceled) {
+                if (response.cancelationReason === FormCancelationReason.UserBusy && retryCount < 5) {
+                    system.runTimeout(() => {
+                        this.showObserveMenu(admin, target, back, retryCount + 1);
+                    }, 10);
+                    return;
+                }
+                return back();
+            }
+            const selection = response.selection;
+            if (selection === undefined)
                 return back();
             if (selection === 0)
                 return this.startObserve(admin, target, "first");
@@ -41,12 +48,19 @@ export class PlayerCameraUI {
                 this.stopObserve(admin);
                 return;
             }
-            safeCall(() => {
+            try {
                 if (mode === "first") {
                     const head = target.getHeadLocation();
                     const rot = target.getRotation();
+                    const viewDir = target.getViewDirection();
+                    const forwardOffset = 0.5;
+                    const camLoc = {
+                        x: head.x + viewDir.x * forwardOffset,
+                        y: head.y + viewDir.y * forwardOffset,
+                        z: head.z + viewDir.z * forwardOffset,
+                    };
                     admin.camera.setCamera("minecraft:free", {
-                        location: head,
+                        location: camLoc,
                         rotation: { x: rot.x, y: rot.y },
                     });
                 }
@@ -64,10 +78,13 @@ export class PlayerCameraUI {
                         facingEntity: target,
                     });
                 }
-            }, undefined, "PlayerCameraUI.startObserve");
+            }
+            catch (e) {
+                console.warn(`[PlayerCameraUI.startObserve] Camera update failed: ${e}`);
+            }
         }, 1);
         observeTasks.set(admin.id, runId);
-        admin.sendMessage(`${currentConfig.System.prefix} ` + t(`§a${target.name} の観察を開始しました。`, `§aStarted observing ${target.name}.`));
+        admin.sendMessage(`§a${target.name} の観察を開始しました。`);
     }
     static stopObserve(admin) {
         const runId = observeTasks.get(admin.id);
