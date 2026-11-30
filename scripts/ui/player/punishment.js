@@ -1,9 +1,11 @@
+import { GameMode } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { currentConfig, ConfigManager, MuteManager } from "../../data/config.js";
 import { Freeze, personalMessage } from "../../util/util.js";
 import { AdminActionLogManager } from "../../log.js";
 import { kick, ban, parseDuration, formatDuration, formatRemaining } from "../../command/command.js";
 import { t } from "../../state.js";
+import { safeCall } from "../../util/safe.js";
 export class PlayerPunishmentUI {
     static show(admin, target, back) {
         if (!target.isValid) {
@@ -18,6 +20,7 @@ export class PlayerPunishmentUI {
             .title(t("§l処罰メニュー", "§lPunishment Menu"))
             .body(t(`対象: §e${target.name}`, `Target: §e${target.name}`))
             .button(muteLabel, "textures/ui/mute_off")
+            .button("§l§akill")
             .button(t("§eフリーズ", "§eFreeze"))
             .button(t("§6キック", "§6Kick"))
             .button(t("§4BAN", "§4BAN"))
@@ -28,10 +31,12 @@ export class PlayerPunishmentUI {
             if (selection === 0)
                 return this.showMuteMenu(admin, target, back);
             if (selection === 1)
-                return this.showFreezeModal(admin, target, back);
+                this.killProcess(target, admin, back);
             if (selection === 2)
-                return this.showKickModal(admin, target, back);
+                return this.showFreezeModal(admin, target, back);
             if (selection === 3)
+                return this.showKickModal(admin, target, back);
+            if (selection === 4)
                 return this.showBanModal(admin, target, back);
         });
     }
@@ -48,14 +53,20 @@ export class PlayerPunishmentUI {
         const reason = entry?.reason ? t(`\n§7理由: ${entry.reason}`, `\n§7Reason: ${entry.reason}`) : "";
         new ActionFormData()
             .title(t(`§7§lミュート管理 - ${target.name}`, `§7§lMute - ${target.name}`))
-            .body(t(`§7対象: §f${target.name}\n§7状態: ${status}${remain}${reason}\n\n§7Owner: ${cfg.ownerCanSee ? "§a閲覧可" : "§c閲覧不可"}\n§7Admin: ${cfg.adminCanSee ? "§a閲覧可" : "§c閲覧不可"}`, `§7Target: §f${target.name}\n§7Status: ${status}${remain}${reason}\n\n§7Owner: ${cfg.ownerCanSee ? "§avisible" : "§chidden"}\n§7Admin: ${cfg.adminCanSee ? "§avisible" : "§chidden"}`))
-            .button(isMuted ? t("§a§lミュート解除", "§a§lUnmute") : t("§c§lミュートする", "§c§lMute"))
+            .body(t(`§7対象: §f${target.name}\n§7状態: ${status}${remain}${reason}\n\n§7Owner: ${cfg.ownerCanSee ? "§a閲覧可" : "§c閲覧不可"}\n§7Admin: ${cfg.adminCanSee ? "§a閲覧可" : "§c閲覧不可"}\n\n§8※「完全遮断」はAbilityコマンドを使用してバニラのチャットも送信できなくします。`, `§7Target: §f${target.name}\n§7Status: ${status}${remain}${reason}\n\n§7Owner: ${cfg.ownerCanSee ? "§avisible" : "§chidden"}\n§7Admin: ${cfg.adminCanSee ? "§avisible" : "§chidden"}\n\n§8* "Completely Block" uses the ability command to prevent vanilla chat.`))
+            .button(isMuted ? t("§a§lミュート解除 (通常プレイヤー用)", "§a§lUnmute (For Regular Players)") : t("§c§lミュートする (通常プレイヤー用)", "§c§lMute (For Regular Player)"))
+            .button(t("§4§lチャットを完全に遮断する (Bot向け)", "§4§lBlock Chat Completely (For Bots)"))
+            .button(t("§2§lチャット遮断を解除する", "§2§lUnblock Chat"))
             .button(t("§lミュート設定", "§lMute Settings"))
             .button(t("§l戻る", "§lBack"))
             .show(admin)
             .then(({ canceled, selection }) => {
             if (canceled || selection === undefined)
                 return this.show(admin, target, back);
+            if (!target.isValid && selection !== 4) {
+                admin.sendMessage(`${currentConfig.System.prefix} ` + t("§cプレイヤーが見つかりません。", "§cPlayer not found."));
+                return this.show(admin, target, back);
+            }
             if (selection === 0) {
                 if (!target.isValid)
                     return this.show(admin, target, back);
@@ -68,8 +79,33 @@ export class PlayerPunishmentUI {
                 }
                 return this.showMuteDurationModal(admin, target, back);
             }
-            if (selection === 1)
+            if (selection === 1) {
+                try {
+                    target.runCommand("ability @s mute true");
+                    AdminActionLogManager.addLog({ time: Date.now(), admin: admin.name, action: "chat_block", target: target.name, targetId: target.id, reason: "Ability mute" });
+                    admin.sendMessage(`${currentConfig.System.prefix} ` + t(`§a${target.name} のチャットを完全に遮断しました。`, `§aCompletely blocked chat for ${target.name}.`));
+                    personalMessage(target, t("チャットが完全に遮断されました。", "Your chat has been completely blocked."));
+                }
+                catch (e) {
+                    admin.sendMessage(`${currentConfig.System.prefix} §cFailed to block chat: ${e}`);
+                }
+                return this.showMuteMenu(admin, target, back);
+            }
+            if (selection === 2) {
+                try {
+                    target.runCommand("ability @s mute false");
+                    AdminActionLogManager.addLog({ time: Date.now(), admin: admin.name, action: "chat_unblock", target: target.name, targetId: target.id, reason: "Ability unmute" });
+                    admin.sendMessage(`${currentConfig.System.prefix} ` + t(`§a${target.name} のチャット遮断を解除しました。`, `§aUnblocked chat for ${target.name}.`));
+                    personalMessage(target, t("チャットの遮断が解除されました。", "Your chat block has been lifted."));
+                }
+                catch (e) {
+                    admin.sendMessage(`${currentConfig.System.prefix} §cFailed to unblock chat: ${e}`);
+                }
+                return this.showMuteMenu(admin, target, back);
+            }
+            if (selection === 3) {
                 return this.showMuteSettings(admin, target, back);
+            }
             this.show(admin, target, back);
         });
     }
@@ -122,6 +158,20 @@ export class PlayerPunishmentUI {
             admin.sendMessage(`${currentConfig.System.prefix} ` + t("§aミュート設定を保存しました。", "§aMute settings saved."));
             this.showMuteMenu(admin, target, back);
         });
+    }
+    static killProcess(target, admin, back) {
+        if (!target.isValid) {
+            admin.sendMessage(`${currentConfig.System.prefix} ${t("§cプレイヤーが見つかりません。", "Player not found.")}`);
+            return back();
+        }
+        if (target.getGameMode() === GameMode.Creative) {
+            admin.sendMessage(`${currentConfig.System.prefix} ${t("§cクリエイティブモードのプレイヤーはkillできません。", "§cCannot kill players in Creative mode.")}`);
+            return;
+        }
+        safeCall(() => target.kill(), (e) => {
+            admin.sendMessage(`${currentConfig.System.prefix} ${t("§ckillに失敗しました。", "§cFailed to kill.")} (${e})`);
+        });
+        return;
     }
     static showFreezeModal(admin, target, back) {
         new ModalFormData()

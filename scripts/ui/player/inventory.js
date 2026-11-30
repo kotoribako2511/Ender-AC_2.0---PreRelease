@@ -22,7 +22,7 @@ export class PlayerInventoryUI {
             buttons.push({ label: `§0${safeString(item.typeId, 30)} - §l§e${slotLabel}, §8x${item.amount}`, action: "item", data: info });
         }
         buttons.push({ label: t("§l§c全削除", "§l§cClear all"), icon: "textures/ui/icon_trash", action: "clear" });
-        buttons.push({ label: t("§l§cエンダーチェスト全削除", "§l§cClear enderchest"), icon: "textures/blocks/ender_chest_front", action: "ender" });
+        buttons.push({ label: t("§l§cエンダーチェスト全削除", "§l§cClear enderchest"), icon: "textures/ui/icon_blackfriday.png", action: "ender" });
         buttons.push({ label: t("§l戻る", "§lBack"), icon: "textures/ui/realms_red_x", action: "back" });
         const form = new ActionFormData()
             .title(t(`§l${target.name} のインベントリ`, `§l${target.name}'s Inventory`))

@@ -30,14 +30,14 @@ export class PlayerManagementUI {
                 `§7BANリスト: §f${banList.length}人 §8(容量: ${banInfo.percent}%) §8| §7オンライン: §f${world.getPlayers().length}人\n§7ホワイトリスト: ${wlStatus}\n§7ミュート中: §f${mutedCount}人`,
                 `§7Bans: §f${banList.length} §8(storage: ${banInfo.percent}%) §8| §7Online: §f${world.getPlayers().length}\n§7Whitelist: ${wlStatus}\n§7Muted: §f${mutedCount}`,
             ))
-            .button(t(`§4§lban解除 §r§l- ${banList.length}人`, `§4§lUnban §r§l- ${banList.length}`))
-            .button(t(`§c§l手動でBANする (オフライン含む)`, `§c§lManual BAN (including offline)`))
-            .button(t(`§lPlayer 一覧 - ${world.getPlayers().length}人`, `§lPlayers - ${world.getPlayers().length}`))
-            .button(t(`§a§lホワイトリスト管理 ${wlStatus} - ${currentConfig.Whitelist?.players.length ?? 0}人`,
-                `§a§lWhitelist ${wlStatus} - ${currentConfig.Whitelist?.players.length ?? 0}`))
+            .button(t(`§4§lban解除 §r§l- ${banList.length}人`, `§4§lUnban §r§l- ${banList.length}`), "textures/ui/csb_purchase_error")
+            .button(t(`§c§l手動でBANする (オフライン含む)`, `§c§lManual BAN (including offline)`), "textures/gui/newgui/mob_effects/bad_omen_effect")
+            .button(t(`§lPlayer 一覧 - ${world.getPlayers().length}人`, `§lPlayers - ${world.getPlayers().length}`), "textures/ui/dressing_room_capes")
+            .button(t(`§lホワイトリスト管理 ${wlStatus} - ${currentConfig.Whitelist?.players.length ?? 0}人`,
+                `§a§lWhitelist ${wlStatus} - ${currentConfig.Whitelist?.players.length ?? 0}`), "textures/ui/icon_bookshelf")
             .button(t(`§l管理操作ログ - ${AdminActionLogManager.logs.length}件`,
-                `§lAdmin Action Log - ${AdminActionLogManager.logs.length}`))
-            .button(t(`§lTeleport設定`, `§lTeleport Settings`))
+                `§lAdmin Action Log - ${AdminActionLogManager.logs.length}`), "textures/ui/achievements_pause_menu_icon")
+            .button(t(`§lTeleport設定`, `§lTeleport Settings`), "textures/ui/realmsIcon")
             .show(admin)
             .then(({ canceled, selection }) => {
                 if (canceled || selection === undefined) return back(admin);
@@ -148,9 +148,9 @@ export class PlayerManagementUI {
             .button(t("§lインベントリ", "§lInventory"), "textures/ui/icon_apple")
             .button(t("§l処罰", "§lPunish"), "textures/ui/blindness_effect")
             .button(t("§6§l権限管理", "§6§lPermission Management"), "textures/ui/permissions_op_crown")
-            .button(t("§lこのプレイヤーにTPする", "§lTeleport to this player"))
-            .button(t("§lこのプレイヤーをTPさせる", "§lTeleport this player"))
-            .button(t("§b§l視点を観察", "§b§lObserve View"))
+            .button(t("§lこのプレイヤーにTPする", "§lTeleport to this player"), "textures/ui/realmsIcon")
+            .button(t("§lこのプレイヤーをTPさせる", "§lTeleport this player"), "textures/ui/csb_purchase_warning")
+            .button(t("§b§l視点を観察", "§b§lObserve View"), "textures/gui/newgui/mob_effects/blindness_effect")
             .show(admin)
             .then(({ canceled, selection }) => {
                 if (canceled || selection === undefined) return back(admin);
