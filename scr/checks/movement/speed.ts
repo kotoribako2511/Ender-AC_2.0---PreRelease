@@ -5,7 +5,17 @@ import { ACPlayer } from "../../data/type.js";
 import { PermissionManager, DetectionType } from "../../permission.js";
 import { executePunishment } from "../../util/punishment.js";
 
-export function checkSpeed(player: Player, data: ACPlayer, isGliding: boolean, vxzSq: number, hasSpeed: boolean, onIce: boolean, isRiding: boolean, inBubble: boolean, isImmune: boolean): void {
+export function checkSpeed(
+    player: Player,
+    data: ACPlayer,
+    isGliding: boolean,
+    speedSq: number,
+    hasSpeed: boolean,
+    onIce: boolean,
+    isRiding: boolean,
+    inBubble: boolean,
+    isImmune: boolean
+): void {
     if (PermissionManager.shouldSkipDetection(player, DetectionType.Speed)) return;
     const { Speed } = currentConfig;
     if (!Speed.enabled || !data.Lock.Ride || !data.lastLocation) return;
@@ -13,7 +23,7 @@ export function checkSpeed(player: Player, data: ACPlayer, isGliding: boolean, v
     if (isRiding || inBubble || isImmune || onIce || hasSpeed) return;
 
     const scaled = TPSCalculator.scaleMultiplyFor(player, Speed.limit);
-    if (vxzSq > scaled * scaled) {
+    if (speedSq > scaled * scaled) {
         executePunishment({
             player,
             detection: "Speed/A",

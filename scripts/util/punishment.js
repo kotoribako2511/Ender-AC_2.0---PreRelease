@@ -1,3 +1,4 @@
+import { system } from "@minecraft/server";
 import { staffMessage, globalMessage, Freeze, PunishmentManager, getPlayerData, Console } from "./util.js";
 import { kick, ban } from "../command/command.js";
 import { safeCall } from "./safe.js";
@@ -21,6 +22,8 @@ export function executePunishment(options) {
         case "freeze_setback": {
             if (onSetback) {
                 safeCall(onSetback);
+                const data = getPlayerData(player);
+                data.teleport.allowedUntilTick = Math.max(data.teleport.allowedUntilTick, system.currentTick + 10);
             }
             else {
                 const data = getPlayerData(player);

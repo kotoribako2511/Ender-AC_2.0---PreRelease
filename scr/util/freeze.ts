@@ -18,7 +18,15 @@ export class FreezeCommand implements ICommand {
 
 export class PunishmentManager {
     public static rollback(player: Player, loc?: Vector3): void {
-        if (loc) player.teleport(loc);
+        const gracePeriod = 10
+        if (loc) {
+            player.teleport(loc);
+            const data = getPlayerData(player);
+            data.teleport.allowedUntilTick = Math.max(
+                data.teleport.allowedUntilTick,
+                system.currentTick + gracePeriod
+            );
+        }
     }
 
     public static freeze(player: Player, time: number, lockDetection: boolean): void {

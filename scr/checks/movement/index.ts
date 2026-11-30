@@ -67,6 +67,9 @@ export function processMovementTick(player: Player, data: ACPlayer, loc: Vector3
     const prevVy = data.moving.SpeedY;
     const prevVz = data.moving.SpeedZ;
 
+    const vel = player.getVelocity();
+    const speedSq = vel.x * vel.x + vel.z * vel.z;
+
     checkTeleport(player, data, loc, prevVx, prevVy, prevVz, nowTick, isSpecialMovement);
 
     if (jumpSq > 25 || data.teleport.justRolledBack) {
@@ -104,7 +107,7 @@ export function processMovementTick(player: Player, data: ACPlayer, loc: Vector3
     checkFlyC(player, data);
     checkFlyG(player, data, elytra);
     checkBDSFly(player, data, loc, isSpecialMovement, speedY, hasEffect);
-    checkSpeed(player, data, isGliding, vxzSq, hasSpeed, onIce, isRiding, inBubble, isImmune);
+    checkSpeed(player, data, isGliding, speedSq, hasSpeed, onIce, isRiding, inBubble, isImmune);
     checkNofall(player, data, loc, isSpecialMovement, nowTick, gm, isOnGround, hasEffect);
     checkStep(player, data, loc, isSpecialMovement, movingSpeed, speedY, isOnGround);
     checkNoClip(player, data, loc, isSpecialMovement, speedY, isOnGround);

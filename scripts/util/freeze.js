@@ -21,8 +21,12 @@ export class FreezeCommand {
 }
 export class PunishmentManager {
     static rollback(player, loc) {
-        if (loc)
+        const gracePeriod = 10;
+        if (loc) {
             player.teleport(loc);
+            const data = getPlayerData(player);
+            data.teleport.allowedUntilTick = Math.max(data.teleport.allowedUntilTick, system.currentTick + gracePeriod);
+        }
     }
     static freeze(player, time, lockDetection) {
         CommandInvoker.execute(new FreezeCommand(player, time, lockDetection));

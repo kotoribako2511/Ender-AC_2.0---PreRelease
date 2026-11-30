@@ -1,4 +1,4 @@
-import { Player, Vector3 } from "@minecraft/server";
+import { Player, system, Vector3 } from "@minecraft/server";
 import { PunishmentConfig, PunishmentPair, PunishmentType } from "../data/type.js";
 import { staffMessage, globalMessage, Freeze, PunishmentManager, getPlayerData, Console } from "./util.js";
 import { kick, ban } from "../command/command.js";
@@ -48,6 +48,11 @@ export function executePunishment(options: ExecutePunishmentOptions): void {
         case "freeze_setback": {
             if (onSetback) {
                 safeCall(onSetback);
+                const data = getPlayerData(player);
+                data.teleport.allowedUntilTick = Math.max(
+                    data.teleport.allowedUntilTick,
+                    system.currentTick + 10
+                );
             } else {
                 const data = getPlayerData(player);
                 PunishmentManager.rollback(
