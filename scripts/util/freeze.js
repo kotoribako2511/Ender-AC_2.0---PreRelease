@@ -1,6 +1,7 @@
 import { InputPermissionCategory, system } from "@minecraft/server";
 import { CommandInvoker } from "./command.js";
 import { getPlayerData } from "./playerState.js";
+import { TPSCalculator } from "./tps.js";
 export class FreezeCommand {
     constructor(player, time, lockDetection) {
         this.player = player;
@@ -21,11 +22,13 @@ export class FreezeCommand {
 }
 export class PunishmentManager {
     static rollback(player, loc) {
-        const gracePeriod = 10;
         if (loc) {
             player.teleport(loc);
             const data = getPlayerData(player);
-            data.teleport.allowedUntilTick = Math.max(data.teleport.allowedUntilTick, system.currentTick + gracePeriod);
+            const grace = 10;
+            const graceTicks = TPSCalculator.scaleTicksFor(player, grace);
+            data.teleport.allowedUntilTick = Math.max(data.teleport.allowedUntilTick, system.currentTick + graceTicks);
+            data.teleport.justRolledBack = true;
         }
     }
     static freeze(player, time, lockDetection) {

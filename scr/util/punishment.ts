@@ -1,4 +1,5 @@
-import { Player, system, Vector3 } from "@minecraft/server";
+import { Player, Vector3, system } from "@minecraft/server";
+import { TPSCalculator } from "./tps.js";
 import { PunishmentConfig, PunishmentPair, PunishmentType } from "../data/type.js";
 import { staffMessage, globalMessage, Freeze, PunishmentManager, getPlayerData, Console } from "./util.js";
 import { kick, ban } from "../command/command.js";
@@ -46,20 +47,23 @@ export function executePunishment(options: ExecutePunishmentOptions): void {
             return;
         case "setback":
         case "freeze_setback": {
+            const data = getPlayerData(player);
+            const graceTicks = TPSCalculator.scaleTicksFor(player, 10);
+
             if (onSetback) {
                 safeCall(onSetback);
-                const data = getPlayerData(player);
                 data.teleport.allowedUntilTick = Math.max(
                     data.teleport.allowedUntilTick,
-                    system.currentTick + 10
+                    system.currentTick + graceTicks
                 );
+                data.teleport.justRolledBack = true;
             } else {
-                const data = getPlayerData(player);
                 PunishmentManager.rollback(
                     player,
                     rollbackLocation ?? data.lastOnGround_loc ?? data.lastLocation,
                 );
             }
+            
             if (punishment === "setback") return;
             Freeze(player, freezeTicks > 0 ? freezeTicks : 100, lockDetection);
             return;

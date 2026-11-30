@@ -1,4 +1,5 @@
 import { system } from "@minecraft/server";
+import { TPSCalculator } from "./tps.js";
 import { staffMessage, globalMessage, Freeze, PunishmentManager, getPlayerData, Console } from "./util.js";
 import { kick, ban } from "../command/command.js";
 import { safeCall } from "./safe.js";
@@ -20,13 +21,14 @@ export function executePunishment(options) {
             return;
         case "setback":
         case "freeze_setback": {
+            const data = getPlayerData(player);
+            const graceTicks = TPSCalculator.scaleTicksFor(player, 10);
             if (onSetback) {
                 safeCall(onSetback);
-                const data = getPlayerData(player);
-                data.teleport.allowedUntilTick = Math.max(data.teleport.allowedUntilTick, system.currentTick + 10);
+                data.teleport.allowedUntilTick = Math.max(data.teleport.allowedUntilTick, system.currentTick + graceTicks);
+                data.teleport.justRolledBack = true;
             }
             else {
-                const data = getPlayerData(player);
                 PunishmentManager.rollback(player, rollbackLocation ?? data.lastOnGround_loc ?? data.lastLocation);
             }
             if (punishment === "setback")
