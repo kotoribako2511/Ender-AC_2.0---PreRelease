@@ -32,6 +32,9 @@ export class ACPlayer {
             airTicks: 0,
             consecutiveDownTicks: 0,
             fallingTicks: 0,
+            forceServerFalling: false,
+            forceServerFallingUntilTick: 0,
+            wasFallingLastTick: false,
         };
         this.nofallCheckStartY = undefined;
         this.InstaBreak = [];

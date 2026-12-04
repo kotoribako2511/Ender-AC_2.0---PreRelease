@@ -5,12 +5,9 @@ import { PermissionManager, DetectionType } from "../../permission.js";
 import { addFlag } from "./flags.js";
 import { executePunishment } from "../../util/punishment.js";
 import { safeGetBlock, isLiquidId } from "./helpers.js";
-//コードが汚い()
-// --- 落下判定 (computeServerIsFalling) ---
 const DOWNWARD_VY_THRESHOLD = -0.08;
 const CONSECUTIVE_DOWN_TICKS_THRESHOLD = 2;
 const FALLING_VY_THRESHOLD = -0.15;
-// --- スコア判定 (updateSpoofScore) ---
 const ENDING_SPEED_Y = -3.5;
 const TPS_LIMIT = 19.5;
 const FALLING_VY_SPOOF_THRESHOLD = -0.2;
@@ -19,7 +16,7 @@ const AIR_TICKS_SPOOF_THRESHOLD = 10;
 const SPOOF_SCORE_MAX = 100;
 const SPOOF_PUNISH_COOLDOWN_TICKS = 40;
 const SPOOF_SCORE_RESET_FACTOR = 0.5;
-// --- メイン処理 (checkNofall) ---
+const FORCE_SERVER_FALLING_GROUND_TICKS = 6000;
 const SPOOF_SCORE_DECAY_SPECIAL = 5;
 const GENERAL_FALLING_VY_THRESHOLD = -0.1;
 const NOFALL_CHECK_DELAY_TICKS = 20;
@@ -46,7 +43,10 @@ function computeServerIsFalling(player, data) {
     return n.serverIsFalling;
 }
 export function getEffectiveIsFalling(player, data) {
-    if (data.Nofall.spoofScore >= currentConfig.Nofall.fallSpoofScoreThreshold) {
+    const n = data.Nofall;
+    if (n.spoofScore >= currentConfig.Nofall.fallSpoofScoreThreshold ||
+        n.forceServerFalling ||
+        system.currentTick < n.forceServerFallingUntilTick) {
         return computeServerIsFalling(player, data);
     }
     return player.isFalling;
@@ -97,6 +97,7 @@ function updateSpoofScore(player, data, isOnGround) {
                 reason: `[ score: ${n.spoofScore}, vy: ${data.moving.SpeedY.toFixed(2)}, fallTicks: ${n.fallingTicks} ]`,
             });
             lastSpoofPunishTick.set(player, system.currentTick);
+            n.forceServerFalling = true;
         }
         n.spoofScore = Math.floor(cfg.fallSpoofScoreThreshold * SPOOF_SCORE_RESET_FACTOR);
     }
@@ -175,6 +176,10 @@ export function checkNofall(player, data, loc, isSpecialMovement, nowTick, gm, i
     }
     const nofallData = data.Nofall;
     const dim = player.dimension;
+    if (nofallData.forceServerFalling && isOnGround) {
+        nofallData.forceServerFalling = false;
+        nofallData.forceServerFallingUntilTick = system.currentTick + FORCE_SERVER_FALLING_GROUND_TICKS;
+    }
     const feetId = safeGetBlock(dim, loc.x, loc.y - 0.1, loc.z)?.typeId;
     if (hasEffect || isSpecialMovement || player.isInWater || player.isSwimming || isLiquidId(feetId)) {
         nofallData.spoofScore = Math.max(0, nofallData.spoofScore - SPOOF_SCORE_DECAY_SPECIAL);
@@ -186,22 +191,9 @@ export function checkNofall(player, data, loc, isSpecialMovement, nowTick, gm, i
     updateSpoofScore(player, data, isOnGround);
     const isFalling = getEffectiveIsFalling(player, data);
     const isGeneralFalling = !isOnGround && data.moving.SpeedY < GENERAL_FALLING_VY_THRESHOLD;
-    if (!nofallData.isChecking) {
-        if (isOnGround || data.moving.SpeedY > 0) {
-            nofallData.isFallingFlag = false;
-            if (isOnGround) {
-                nofallData.fallStartY = loc.y;
-            }
-        }
-        else if (isGeneralFalling && !nofallData.isFallingFlag) {
-            nofallData.isFallingFlag = true;
-            nofallData.fallStartY = loc.y;
-        }
-        else if (!isFalling && !isOnGround) {
-            nofallData.isFallingFlag = false;
-        }
-    }
-    if (isOnGround && nofallData.isFallingFlag && !nofallData.isChecking) {
+    const serverFalling = computeServerIsFalling(player, data);
+    const wasFallingBeforeLand = isOnGround && (nofallData.isFallingFlag || serverFalling);
+    if (isOnGround && wasFallingBeforeLand && !nofallData.isChecking) {
         if (nofallData.tookFallDamage) {
             nofallData.isFallingFlag = false;
             nofallData.tookFallDamage = false;
@@ -257,6 +249,21 @@ export function checkNofall(player, data, loc, isSpecialMovement, nowTick, gm, i
             else {
                 nofallData.isFallingFlag = false;
             }
+        }
+    }
+    if (!nofallData.isChecking) {
+        if (isOnGround || data.moving.SpeedY > 0) {
+            nofallData.isFallingFlag = false;
+            if (isOnGround) {
+                nofallData.fallStartY = loc.y;
+            }
+        }
+        else if (isGeneralFalling && !nofallData.isFallingFlag) {
+            nofallData.isFallingFlag = true;
+            nofallData.fallStartY = loc.y;
+        }
+        else if (!serverFalling && !isOnGround) {
+            nofallData.isFallingFlag = false;
         }
     }
     checkOnGroundSpoof(player, data, loc, isOnGround, isFalling, nowTick);

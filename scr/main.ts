@@ -336,6 +336,8 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
     data.Nofall.tookFallDamage = false;
     data.Nofall.spoofScore = 0;
     data.Nofall.lastComputedTick = -1;
+    data.Nofall.forceServerFalling = false;
+    data.Nofall.forceServerFallingUntilTick = 0;
     resetScaffoldState(player);
 
     data.teleport.isDead = false;
@@ -552,6 +554,10 @@ world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
     data.Nofall.isFallingFlag = false;
     data.Nofall.isChecking = false;
     data.Nofall.tookFallDamage = true;
+    data.Nofall.spoofScore = 0;                      
+    data.Nofall.lastComputedTick = -1;               
+    data.Nofall.forceServerFalling = false;          
+    data.Nofall.forceServerFallingUntilTick = 0;     
     data.flyA.length = 0;
     data.flyAY.length = 0;
     data.BDSfly.BDSfly.length = 0;

@@ -7,14 +7,10 @@ import { addFlag } from "./flags.js";
 import { executePunishment } from "../../util/punishment.js";
 import { safeGetBlock, isLiquidId } from "./helpers.js";
 
-//コードが汚い()
-
-// --- 落下判定 (computeServerIsFalling) ---
 const DOWNWARD_VY_THRESHOLD = -0.08;
 const CONSECUTIVE_DOWN_TICKS_THRESHOLD = 2;
 const FALLING_VY_THRESHOLD = -0.15;
 
-// --- スコア判定 (updateSpoofScore) ---
 const ENDING_SPEED_Y = -3.5;
 const TPS_LIMIT = 19.5;
 const FALLING_VY_SPOOF_THRESHOLD = -0.2;
@@ -23,8 +19,8 @@ const AIR_TICKS_SPOOF_THRESHOLD = 10;
 const SPOOF_SCORE_MAX = 100;
 const SPOOF_PUNISH_COOLDOWN_TICKS = 40;
 const SPOOF_SCORE_RESET_FACTOR = 0.5;
+const FORCE_SERVER_FALLING_GROUND_TICKS = 6000;
 
-// --- メイン処理 (checkNofall) ---
 const SPOOF_SCORE_DECAY_SPECIAL = 5;
 const GENERAL_FALLING_VY_THRESHOLD = -0.1;
 const NOFALL_CHECK_DELAY_TICKS = 20;
@@ -58,7 +54,10 @@ function computeServerIsFalling(player: Player, data: ACPlayer): boolean {
 }
 
 export function getEffectiveIsFalling(player: Player, data: ACPlayer): boolean {
-    if (data.Nofall.spoofScore >= currentConfig.Nofall.fallSpoofScoreThreshold) {
+    const n = data.Nofall;
+    if (n.spoofScore >= currentConfig.Nofall.fallSpoofScoreThreshold ||
+        n.forceServerFalling ||
+        system.currentTick < n.forceServerFallingUntilTick) {
         return computeServerIsFalling(player, data);
     }
     return player.isFalling;
@@ -109,6 +108,7 @@ function updateSpoofScore(player: Player, data: ACPlayer, isOnGround: boolean): 
                 reason: `[ score: ${n.spoofScore}, vy: ${data.moving.SpeedY.toFixed(2)}, fallTicks: ${n.fallingTicks} ]`,
             });
             lastSpoofPunishTick.set(player, system.currentTick);
+            n.forceServerFalling = true;
         }
         n.spoofScore = Math.floor(cfg.fallSpoofScoreThreshold * SPOOF_SCORE_RESET_FACTOR);
     }
@@ -118,10 +118,10 @@ function hasFeatherFalling(player: Player): boolean {
     try {
         const equippable = player.getComponent("equippable");
         if (!equippable) return false;
-        
+
         const boots = equippable.getEquipmentSlot(EquipmentSlot.Feet).getItem();
         if (!boots) return false;
-        
+
         const enchantments = boots.getComponent("enchantable")?.getEnchantments() ?? [];
         return enchantments.some(
             (e) => e.type.id === "minecraft:feather_falling" || e.type.id === "feather_falling"
@@ -191,6 +191,7 @@ export function checkNofall(
     isOnGround: boolean,
     hasEffect: boolean,
 ): void {
+
     if (PermissionManager.shouldSkipDetection(player, DetectionType.Nofall)) {
         data.Nofall.spoofScore = 0;
         return;
@@ -203,6 +204,12 @@ export function checkNofall(
 
     const nofallData = data.Nofall;
     const dim = player.dimension;
+
+    if (nofallData.forceServerFalling && isOnGround) {
+        nofallData.forceServerFalling = false;
+        nofallData.forceServerFallingUntilTick = system.currentTick + FORCE_SERVER_FALLING_GROUND_TICKS;
+    }
+
     const feetId = safeGetBlock(dim, loc.x, loc.y - 0.1, loc.z)?.typeId;
 
     if (hasEffect || isSpecialMovement || player.isInWater || player.isSwimming || isLiquidId(feetId)) {
@@ -217,22 +224,11 @@ export function checkNofall(
 
     const isFalling = getEffectiveIsFalling(player, data);
     const isGeneralFalling = !isOnGround && data.moving.SpeedY < GENERAL_FALLING_VY_THRESHOLD;
+    const serverFalling = computeServerIsFalling(player, data);
 
-    if (!nofallData.isChecking) {
-        if (isOnGround || data.moving.SpeedY > 0) {
-            nofallData.isFallingFlag = false;
-            if (isOnGround) {
-                nofallData.fallStartY = loc.y;
-            }
-        } else if (isGeneralFalling && !nofallData.isFallingFlag) {
-            nofallData.isFallingFlag = true;
-            nofallData.fallStartY = loc.y;
-        } else if (!isFalling && !isOnGround) {
-            nofallData.isFallingFlag = false;
-        }
-    }
+    const wasFallingBeforeLand = isOnGround && (nofallData.isFallingFlag || serverFalling);
 
-    if (isOnGround && nofallData.isFallingFlag && !nofallData.isChecking) {
+    if (isOnGround && wasFallingBeforeLand && !nofallData.isChecking) {
         if (nofallData.tookFallDamage) {
             nofallData.isFallingFlag = false;
             nofallData.tookFallDamage = false;
@@ -295,6 +291,20 @@ export function checkNofall(
             } else {
                 nofallData.isFallingFlag = false;
             }
+        }
+    }
+
+    if (!nofallData.isChecking) {
+        if (isOnGround || data.moving.SpeedY > 0) {
+            nofallData.isFallingFlag = false;
+            if (isOnGround) {
+                nofallData.fallStartY = loc.y;
+            }
+        } else if (isGeneralFalling && !nofallData.isFallingFlag) {
+            nofallData.isFallingFlag = true;
+            nofallData.fallStartY = loc.y;
+        } else if (!serverFalling && !isOnGround) {
+            nofallData.isFallingFlag = false;
         }
     }
 
