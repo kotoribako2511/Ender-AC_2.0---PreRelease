@@ -1,6 +1,6 @@
 import { ActionFormData } from "@minecraft/server-ui";
 import { currentConfig } from "../../data/config.js";
-import { acSettingButtons } from "../../data/info.js";
+import { acSettingButtons } from "../../data/lists/info.js";
 import { t } from "../../state.js";
 import { backToMain } from "../helpers.js";
 import { PunishmentUI } from "./punishment.js";

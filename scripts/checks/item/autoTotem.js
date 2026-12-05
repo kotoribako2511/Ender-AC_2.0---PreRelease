@@ -1,7 +1,7 @@
 import { EquipmentSlot, system } from "@minecraft/server";
 import { currentConfig } from "../../data/config.js";
 import { Console, getPlayerData, TPSCalculator, staffMessage, MathUtils } from "../../util/util.js";
-import { AutoTotemEfName, AutoTotemEfDra, AutoTotemEfDra2 } from "../../data/info.js";
+import { AutoTotemEfName, AutoTotemEfDra, AutoTotemEfDra2 } from "../../data/lists/info.js";
 import { PermissionManager, DetectionType } from "../../permission.js";
 import { MC_PLAYER } from "../../util/constants.js";
 export function AutoTotem(ev, now) {

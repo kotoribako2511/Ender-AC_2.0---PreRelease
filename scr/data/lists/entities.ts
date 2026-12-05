@@ -54,3 +54,19 @@ export const SPAWNEGG_ILLEGAL_EGGS: readonly string[] = [
     "minecraft:wither_spawn_egg",
     "minecraft:ghast_spawn_egg",
 ];
+
+export const DANGEROUS_ENTITIES = new Set<string>([
+    "minecraft:tnt",
+    "minecraft:tnt_minecart",
+    "minecraft:chest_minecart",
+    "minecraft:hopper_minecart",
+    "minecraft:command_block_minecart",
+    "minecraft:wither",
+    "minecraft:ghast",
+    "minecraft:ender_dragon",
+    "minecraft:ender_crystal",
+    "minecraft:npc",
+    "minecraft:agent",
+    "minecraft:tripod_camera",
+    "minecraft:fireworks_rocket"
+]);

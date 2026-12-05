@@ -1,5 +1,5 @@
 import { world, system } from "@minecraft/server";
-import { Nofall_safeBlocks } from "../data/info.js";
+import { Nofall_safeBlocks } from "../data/lists/blocks";
 import { safeGet } from "./safe.js";
 import { getCachedBlockTypeId } from "./blockCache.js";
 import { MC_AIR } from "./constants.js";

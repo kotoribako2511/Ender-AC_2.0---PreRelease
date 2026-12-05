@@ -1,7 +1,7 @@
 import { Player, EquipmentSlot, system, EntityEquippableComponent, EffectAddAfterEvent } from "@minecraft/server";
 import { currentConfig } from "../../data/config.js";
 import { personalMessage, Console, getPlayerData, TPSCalculator, staffMessage, MathUtils } from "../../util/util.js";
-import { AutoTotemEfName, AutoTotemEfDra, AutoTotemEfDra2 } from "../../data/info.js";
+import { AutoTotemEfName, AutoTotemEfDra, AutoTotemEfDra2 } from "../../data/lists/info.js";
 import { ACPlayer } from "../../data/type.js";
 import { PermissionManager, DetectionType } from "../../permission.js";
 import { MC_PLAYER } from "../../util/constants.js";

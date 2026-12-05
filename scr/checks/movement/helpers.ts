@@ -1,6 +1,6 @@
 import { Player, EquipmentSlot, Vector3, Block, Dimension } from "@minecraft/server";
 import { PunishmentManager } from "../../util/util.js";
-import { LIQUID_BLOCKS, NON_FULL_BLOCK } from "../../data/info.js";
+import { LIQUID_BLOCKS, NON_FULL_BLOCK } from "../../data/lists/blocks.js";
 import { safeGet } from "../../util/safe.js";
 import { getCachedBlock } from "../../util/blockCache.js";
 

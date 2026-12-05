@@ -1,5 +1,5 @@
 import { Entity, Vector3 } from "@minecraft/server";
-import { NON_FULL_BLOCK_KEYWORDS } from "../data/info.js";
+import { NON_FULL_BLOCK_KEYWORDS } from "../data/lists/blocks";
 import { MC_AIR } from "./constants.js";
 
 export class MathUtils {

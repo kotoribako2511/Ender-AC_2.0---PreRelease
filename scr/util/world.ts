@@ -1,5 +1,5 @@
 import { world, Dimension, Vector3, system } from "@minecraft/server";
-import { Nofall_safeBlocks } from "../data/info.js";
+import { Nofall_safeBlocks } from "../data/lists/blocks";
 import { isValid, safeGet } from "./safe.js";
 import { getCachedBlockTypeId } from "./blockCache.js";
 import { DirectionType } from "../data/type.js";
