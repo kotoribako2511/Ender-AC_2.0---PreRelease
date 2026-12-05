@@ -7,7 +7,7 @@ export class SystemSettingsUI {
         const s = currentConfig.System;
         new ModalFormData()
             .title(t("§lSystem 設定", "§lSystem Settings"))
-            .toggle(t("自動OP解除", "Auto de-op"), { defaultValue: s.autoDeop ?? true })
+            .toggle(t("自動OP解除 (AC権限を持たないプレイヤーのOP取得をブロック) ", "Auto-deop"), { defaultValue: s.autoDeop ?? true })
             .toggle(t("§cデバッグモード", "§cDebug mode"), { defaultValue: isDebugMode() })
             .show(player)
             .then(({ canceled, formValues }) => {

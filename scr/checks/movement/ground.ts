@@ -6,6 +6,12 @@ import { PermissionManager, DetectionType } from "../../permission.js";
 import { safeGetBlock, isFullSolidBlock, isInBubbleColumn } from "./helpers.js";
 import { executePunishment } from "../../util/punishment.js";
 
+//step
+const Speedthreshold = 1.5
+
+//NoSlow
+const Grace = 20
+
 export function checkFastFall(player: Player, loc: Vector3, isOnGround: boolean, speedY: number): void {
     if (PermissionManager.shouldSkipDetection(player, DetectionType.FastFall)) return;
     const cfg = currentConfig.FastFall;
@@ -31,7 +37,7 @@ export function checkNoSlow(player: Player, data: ACPlayer, loc: Vector3, moving
     const cfg = currentConfig.NoSlow;
     if (!cfg?.enabled) return;
 
-    const swingGraceTicks = TPSCalculator.scaleTicks(20);
+    const swingGraceTicks = TPSCalculator.scaleTicks(Grace);
     if (data.Noswing.swing_tick !== undefined && data.Noswing.swing_tick > 0 && nowTick - data.Noswing.swing_tick < swingGraceTicks) return;
 
     const feetBlock = safeGetBlock(player.dimension, loc.x, loc.y, loc.z);
@@ -65,13 +71,14 @@ export function checkAirSwim(player: Player, isOnGround: boolean): void {
         tempkickSeconds: cfg.punish.seconds,
     });
 }
+
 export function checkStep(player: Player, data: ACPlayer, loc: Vector3, isSpecialMovement: boolean, movingSpeed: number, speedY: number, isOnGround: boolean): void {
     if (PermissionManager.shouldSkipDetection(player, DetectionType.Step)) return;
     const { Step } = currentConfig;
     if (!Step.enabled || !data.Lock.Ride || isSpecialMovement) return;
     if (!isOnGround) return;
 
-    if (speedY > 0 && Number.isInteger(speedY) && movingSpeed > TPSCalculator.scaleMultiply(Step.minSpeed)) {
+    if (speedY > Speedthreshold && Number.isInteger(speedY) && movingSpeed > TPSCalculator.scaleMultiply(Step.minSpeed)) {
         const under = safeGetBlock(player.dimension, loc.x, loc.y - 0.5, loc.z);
         if (!under) return;
         if (isFullSolidBlock(under)) {

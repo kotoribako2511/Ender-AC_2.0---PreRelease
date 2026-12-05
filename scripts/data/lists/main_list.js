@@ -57,16 +57,16 @@ export const DefaultConfig = {
         flagDecayAmount: 1,
     },
     Nofall: {
-        NofallEnabled: false,
+        NofallEnabled: true,
         OnGroundSpoofEnabled: true,
         distanceThreshold: 5,
         onGroSpfScanTick: 10,
-        slowFallEnabled: false,
+        slowFallEnabled: true,
         slowFallFlagThreshold: 3,
         slowFallFlagDecayTicks: 60,
         slowFallFlagDecayAmount: 1,
         slowFallMinFallTicks: 20,
-        fallSpoofEnabled: false,
+        fallSpoofEnabled: true,
         fallSpoofScoreThreshold: 30,
         aBeta: { type: "notify", seconds: 30 },
         onGroSpf: { type: "setback", seconds: 30 },
@@ -78,11 +78,11 @@ export const DefaultConfig = {
         punish: { type: "setback", seconds: 30 },
     },
     NoClip: {
-        enabled: true, speedY: -0.5,
+        enabled: false, speedY: -0.5,
         punish: { type: "setback", seconds: 30 },
     },
     Phase: {
-        enabled: true, Speed: 0.8,
+        enabled: false, Speed: 0.8,
         punish: { type: "notify", seconds: 30 },
     },
     Contradiction: {

@@ -3,6 +3,10 @@ import { TPSCalculator } from "../../util/util.js";
 import { PermissionManager, DetectionType } from "../../permission.js";
 import { safeGetBlock, isFullSolidBlock, isInBubbleColumn } from "./helpers.js";
 import { executePunishment } from "../../util/punishment.js";
+//step
+const Speedthreshold = 1.5;
+//NoSlow
+const Grace = 20;
 export function checkFastFall(player, loc, isOnGround, speedY) {
     if (PermissionManager.shouldSkipDetection(player, DetectionType.FastFall))
         return;
@@ -32,7 +36,7 @@ export function checkNoSlow(player, data, loc, movingSpeed, nowTick) {
     const cfg = currentConfig.NoSlow;
     if (!cfg?.enabled)
         return;
-    const swingGraceTicks = TPSCalculator.scaleTicks(20);
+    const swingGraceTicks = TPSCalculator.scaleTicks(Grace);
     if (data.Noswing.swing_tick !== undefined && data.Noswing.swing_tick > 0 && nowTick - data.Noswing.swing_tick < swingGraceTicks)
         return;
     const feetBlock = safeGetBlock(player.dimension, loc.x, loc.y, loc.z);
@@ -79,7 +83,7 @@ export function checkStep(player, data, loc, isSpecialMovement, movingSpeed, spe
         return;
     if (!isOnGround)
         return;
-    if (speedY > 0 && Number.isInteger(speedY) && movingSpeed > TPSCalculator.scaleMultiply(Step.minSpeed)) {
+    if (speedY > Speedthreshold && Number.isInteger(speedY) && movingSpeed > TPSCalculator.scaleMultiply(Step.minSpeed)) {
         const under = safeGetBlock(player.dimension, loc.x, loc.y - 0.5, loc.z);
         if (!under)
             return;

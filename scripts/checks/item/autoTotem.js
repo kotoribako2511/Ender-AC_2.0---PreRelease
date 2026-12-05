@@ -4,7 +4,6 @@ import { Console, getPlayerData, TPSCalculator, staffMessage, MathUtils } from "
 import { AutoTotemEfName, AutoTotemEfDra, AutoTotemEfDra2 } from "../../data/info.js";
 import { PermissionManager, DetectionType } from "../../permission.js";
 import { MC_PLAYER } from "../../util/constants.js";
-//AutoTotem beta version
 export function AutoTotem(ev, now) {
     if (!ev.entity.isValid || ev.entity.typeId !== MC_PLAYER)
         return;
