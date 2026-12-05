@@ -32,7 +32,7 @@ Ender-ACは、Minecraft Bedrock Edition（統合版）向けのチート検知�
 
 その他詳しい説明は `/eac:instruction` または管理者フォームから参照してください。
 
-## 参考
+## Reference
 
 1. [TNAntiCheat](https://github.com/tutinoko2048/TNAntiCheat): scaffold, Inventory Management, UI Design
 2. [Scythe AntiCheat](https://github.com/Scythe-Anticheat/Scythe-AntiCheat): Killaura
