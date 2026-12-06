@@ -143,13 +143,16 @@ export function handlePlayerJoin(ev: PlayerJoinAfterEvent): void {
 export function handlePlayerSpawn(ev: PlayerSpawnAfterEvent): void {
     const player = ev.player;
     if (!player.isValid) return;
-    if (!ACState.enabled) return;
+    
     const { name } = player;
-    PlayerWaitSpawn = PlayerWaitSpawn.filter(it => it.player.name !== player.name);
+
+    PlayerWaitSpawn = PlayerWaitSpawn.filter(it => it.player.name !== name);
+
+    if (!ACState.enabled) return;
 
     PermissionManager.updateNameCache(player);
 
-    if (isServerOwnerByName(player.name)) return;
+    if (isServerOwnerByName(name)) return;
 
     if (PermissionManager.shouldSkipDetection(player, DetectionType.Join)) return;
 

@@ -128,12 +128,12 @@ export function handlePlayerSpawn(ev) {
     const player = ev.player;
     if (!player.isValid)
         return;
+    const { name } = player;
+    PlayerWaitSpawn = PlayerWaitSpawn.filter(it => it.player.name !== name);
     if (!ACState.enabled)
         return;
-    const { name } = player;
-    PlayerWaitSpawn = PlayerWaitSpawn.filter(it => it.player.name !== player.name);
     PermissionManager.updateNameCache(player);
-    if (isServerOwnerByName(player.name))
+    if (isServerOwnerByName(name))
         return;
     if (PermissionManager.shouldSkipDetection(player, DetectionType.Join))
         return;
