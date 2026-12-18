@@ -19,7 +19,7 @@ let cacheLoaded = false;
 let cachedDebugMode = false;
 let debugCacheLoaded = false;
 
-let cachedLanguage: Language = "ja";
+let cachedLanguage: Language = "en";
 let languageCacheLoaded = false;
 
 function ensureCacheLoaded(): void {
@@ -51,9 +51,9 @@ function ensureLanguageLoaded(): void {
     if (languageCacheLoaded) return;
     safeCall(() => {
         const v = world.getDynamicProperty(KEY_LANGUAGE);
-        cachedLanguage = v === "en" ? "en" : "ja";
+        cachedLanguage = v === "ja" ? "ja" : "en";
     }, () => {
-        cachedLanguage = "ja";
+        cachedLanguage = "en";
     });
     languageCacheLoaded = true;
 }

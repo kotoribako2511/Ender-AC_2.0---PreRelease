@@ -92,7 +92,7 @@ export function processMovementTick(player: Player, data: ACPlayer, loc: Vector3
     checkContradictions(player, data, isOnGround, speedY, isSpecialMovement);
     checkFastFall(player, loc, isOnGround, speedY);
     checkNoSlow(player, data, loc, movingSpeed, nowTick);
-    checkAirSwim(player, isOnGround);
+    checkAirSwim(player, data, isOnGround, nowTick);
 
     const hasEffect = hasSpecialEffect(player);
     const hasSpeed = hasSpeedEffect(player);

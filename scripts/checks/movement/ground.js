@@ -1,12 +1,17 @@
 import { currentConfig } from "../../data/config.js";
 import { TPSCalculator } from "../../util/util.js";
 import { PermissionManager, DetectionType } from "../../permission.js";
-import { safeGetBlock, isFullSolidBlock, isInBubbleColumn } from "./helpers.js";
+import { safeGetBlock, isFullSolidBlock, isInBubbleColumn, isSlowBlockId } from "./helpers.js";
 import { executePunishment } from "../../util/punishment.js";
+import { addFlag, decayFlag } from "./flags.js";
+import { MC_AIR } from "../../util/constants.js";
 //step
 const Speedthreshold = 1.5;
 //NoSlow
 const Grace = 20;
+const NoSlowDecayTicks = 40;
+const NoSlowDecayAmount = 1;
+const NoslowVlthreshold = 3;
 export function checkFastFall(player, loc, isOnGround, speedY) {
     if (PermissionManager.shouldSkipDetection(player, DetectionType.FastFall))
         return;
@@ -36,13 +41,18 @@ export function checkNoSlow(player, data, loc, movingSpeed, nowTick) {
     const cfg = currentConfig.NoSlow;
     if (!cfg?.enabled)
         return;
+    const flag = data.noSlowFlag;
+    decayFlag(flag, nowTick, NoSlowDecayTicks, NoSlowDecayAmount);
     const swingGraceTicks = TPSCalculator.scaleTicks(Grace);
     if (data.Noswing.swing_tick !== undefined && data.Noswing.swing_tick > 0 && nowTick - data.Noswing.swing_tick < swingGraceTicks)
         return;
     const feetBlock = safeGetBlock(player.dimension, loc.x, loc.y, loc.z);
-    if (!feetBlock?.isValid || feetBlock.typeId !== "minecraft:web")
+    if (!feetBlock?.isValid || !isSlowBlockId(feetBlock.typeId))
         return;
     if (movingSpeed <= cfg.threshold)
+        return;
+    const vl = addFlag(flag, nowTick);
+    if (vl < NoslowVlthreshold)
         return;
     executePunishment({
         player,
@@ -50,22 +60,35 @@ export function checkNoSlow(player, data, loc, movingSpeed, nowTick) {
         punishment: cfg.punish.type,
         freezeTicks: cfg.freezeTicks,
         tempkickSeconds: cfg.punish.seconds,
-        reason: `speed: ${movingSpeed.toFixed(3)}`,
+        reason: `block: ${feetBlock.typeId}, speed: ${movingSpeed.toFixed(3)} VL: ${vl}`,
     });
+    flag.vl = 0;
+    flag.lastFlagTick = 0;
 }
-export function checkAirSwim(player, isOnGround) {
+export function checkAirSwim(player, data, isOnGround, nowTick) {
     if (PermissionManager.shouldSkipDetection(player, DetectionType.AirSwim))
         return;
     const cfg = currentConfig.AirSwim;
     if (!cfg?.enabled)
         return;
+    const flag = data.airSwimFlag;
+    decayFlag(flag, nowTick, 40, 1);
     if (player.isInWater)
         return;
-    if (!isOnGround)
+    if (isOnGround)
         return;
     if (!player.isSwimming)
         return;
-    if (player.isFlying || player.isGliding)
+    if (player.isFlying || player.isGliding || player.isClimbing)
+        return;
+    if (isInBubbleColumn(player, player.location))
+        return;
+    const loc = player.location;
+    const feetBlock = safeGetBlock(player.dimension, loc.x, loc.y - 0.5, loc.z);
+    if (!feetBlock || feetBlock.typeId !== MC_AIR)
+        return;
+    const vl = addFlag(flag, nowTick);
+    if (vl < 3)
         return;
     executePunishment({
         player,
@@ -74,6 +97,8 @@ export function checkAirSwim(player, isOnGround) {
         freezeTicks: cfg.freezeTicks,
         tempkickSeconds: cfg.punish.seconds,
     });
+    flag.vl = 0;
+    flag.lastFlagTick = 0;
 }
 export function checkStep(player, data, loc, isSpecialMovement, movingSpeed, speedY, isOnGround) {
     if (PermissionManager.shouldSkipDetection(player, DetectionType.Step))

@@ -12,7 +12,7 @@ let cachedOwnerId = null;
 let cacheLoaded = false;
 let cachedDebugMode = false;
 let debugCacheLoaded = false;
-let cachedLanguage = "ja";
+let cachedLanguage = "en";
 let languageCacheLoaded = false;
 function ensureCacheLoaded() {
     if (cacheLoaded)
@@ -45,9 +45,9 @@ function ensureLanguageLoaded() {
         return;
     safeCall(() => {
         const v = world.getDynamicProperty(KEY_LANGUAGE);
-        cachedLanguage = v === "en" ? "en" : "ja";
+        cachedLanguage = v === "ja" ? "ja" : "en";
     }, () => {
-        cachedLanguage = "ja";
+        cachedLanguage = "en";
     });
     languageCacheLoaded = true;
 }

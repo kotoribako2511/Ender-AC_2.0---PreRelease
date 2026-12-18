@@ -31,6 +31,8 @@ export function resetAllFlags(data) {
     resetFlagState(data.slowfallFlag);
     resetFlagState(data.scaffold.flag);
     resetFlagState(data.BDSfly.bdsflyFlag);
+    resetFlagState(data.airSwimFlag);
+    resetFlagState(data.noSlowFlag);
 }
 export function resetMovementState(data) {
     data.moving.Speed = 0;

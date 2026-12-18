@@ -69,5 +69,7 @@ export class ACPlayer {
         };
         this.pingEma = 0;
         this.lastLandProtectLoc = undefined;
+        this.airSwimFlag = { vl: 0, lastFlagTick: 0 };
+        this.noSlowFlag = { vl: 0, lastFlagTick: 0 };
     }
 }

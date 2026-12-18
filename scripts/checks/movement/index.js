@@ -71,7 +71,7 @@ export function processMovementTick(player, data, loc, isSpecialMovement, nowTic
     checkContradictions(player, data, isOnGround, speedY, isSpecialMovement);
     checkFastFall(player, loc, isOnGround, speedY);
     checkNoSlow(player, data, loc, movingSpeed, nowTick);
-    checkAirSwim(player, isOnGround);
+    checkAirSwim(player, data, isOnGround, nowTick);
     const hasEffect = hasSpecialEffect(player);
     const hasSpeed = hasSpeedEffect(player);
     const isImmune = isKnockbackImmune(player);

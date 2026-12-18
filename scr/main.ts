@@ -1,5 +1,5 @@
 import { world, system, EntityRidingComponent, InputPermissionCategory, Player, PlayerPlaceBlockBeforeEvent, PlayerBreakBlockBeforeEvent, ItemStack, ItemUseBeforeEvent, InputButton } from "@minecraft/server";
-import { beforeEvents } from "@minecraft/server-admin";
+import { beforeEvents, transferPlayer } from "@minecraft/server-admin";
 import { getPlayerData, TPSCalculator, WorldUtils } from "./util/util.js";
 import { currentConfig, BanManager, ConfigManager, MuteManager } from "./data/config.js";
 import { BlockLogManager, PlayerAccessLogManager, AdminActionLogManager } from "./log.js";
