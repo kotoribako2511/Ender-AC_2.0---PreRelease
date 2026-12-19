@@ -12,6 +12,9 @@ const Grace = 20;
 const NoSlowDecayTicks = 40;
 const NoSlowDecayAmount = 1;
 const NoslowVlthreshold = 3;
+//AirSwim
+const AirSwimDecayTicks = 40;
+const AirSwimDecayAmount = 1;
 export function checkFastFall(player, loc, isOnGround, speedY) {
     if (PermissionManager.shouldSkipDetection(player, DetectionType.FastFall))
         return;
@@ -72,7 +75,7 @@ export function checkAirSwim(player, data, isOnGround, nowTick) {
     if (!cfg?.enabled)
         return;
     const flag = data.airSwimFlag;
-    decayFlag(flag, nowTick, 40, 1);
+    decayFlag(flag, nowTick, AirSwimDecayTicks, AirSwimDecayAmount);
     if (player.isInWater)
         return;
     if (isOnGround)

@@ -10,13 +10,17 @@ import { addFlag, decayFlag } from "./flags.js";
 import { MC_AIR } from "../../util/constants.js";
 
 //step
-const Speedthreshold = 1.5
+const Speedthreshold = 1.5;
 
 //NoSlow
-const Grace = 20
-const NoSlowDecayTicks = 40
-const NoSlowDecayAmount= 1
-const NoslowVlthreshold = 3
+const Grace = 20;
+const NoSlowDecayTicks = 40;
+const NoSlowDecayAmount = 1;
+const NoslowVlthreshold = 3;
+
+//AirSwim
+const AirSwimDecayTicks = 40;
+const AirSwimDecayAmount = 1
 
 export function checkFastFall(player: Player, loc: Vector3, isOnGround: boolean, speedY: number): void {
     if (PermissionManager.shouldSkipDetection(player, DetectionType.FastFall)) return;
@@ -74,8 +78,7 @@ export function checkAirSwim(player: Player, data: ACPlayer, isOnGround: boolean
     if (!cfg?.enabled) return;
 
     const flag = data.airSwimFlag;
-    decayFlag(flag, nowTick, 40, 1);
-
+    decayFlag(flag, nowTick, AirSwimDecayTicks, AirSwimDecayAmount);
     if (player.isInWater) return;
     if (isOnGround) return;
     if (!player.isSwimming) return;
