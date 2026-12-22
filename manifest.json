@@ -2,9 +2,9 @@
   "format_version": 2,
   "header": {
       "description": "kotori game test",
-      "name": "Ender-AC v2.1.8 - github",
+      "name": "Ender-AC v2.1.9 - github",
       "uuid": "f893435a-6cef-4480-aba4-dcbab53f96c8",
-      "version": [ 3, 26, 2 ],
+      "version": [ 3, 26, 3 ],
       "min_engine_version": [ 1, 19, 60 ]
   },
   "modules": [
@@ -13,7 +13,7 @@
           "type": "script",
           "language": "javascript",
           "uuid": "f20cf44a-732e-4dbd-bed7-3402b48354e7",
-          "version": [ 3, 26, 2 ],
+          "version": [ 3, 26, 3 ],
           "entry": "scripts/main.js"
       }
   ],

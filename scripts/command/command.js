@@ -183,11 +183,11 @@ const commands = [
                 safeCall(() => {
                     const target = world.getPlayers({ name })[0];
                     if (!target?.isValid) {
-                        world.sendMessage(`${currentConfig.System.prefix} §cAC有効化に失敗しました (Owner付与)`);
+                        world.sendMessage(`${currentConfig.System.prefix} §c${t("AC有効化に失敗しました (Owner付与)", "Failed to enable AC (Owner permissions granted)")}`);
                         return;
                     }
                     PermissionManager.setPermission(target, PermissionLevel.Owner);
-                    world.sendMessage(`${currentConfig.System.prefix} §a${wasEnabled ? "Owner権限を再付与しました" : "ACを有効化し、Owner権限を付与しました"} (${name})`);
+                    world.sendMessage(`${currentConfig.System.prefix} §a${wasEnabled ? t("Owner権限を再付与しました", "I have re-granted you Owner permissions.") : t("ACを有効化し、Owner権限を付与しました", "I have enabled AC and granted you Owner permissions.")} (${name})`);
                     target.runCommand(`clear @s ender:admin_tool`);
                     target.getComponent("minecraft:inventory")?.container.addItem(new ItemStack("ender:admin_tool", 1));
                 }, (e) => {
