@@ -12,6 +12,7 @@ Ender-ACは、Minecraft Bedrock Edition（統合版）向けのチート検知�
 本アドオンは技術力の低い人が作ったアドオンのため、品質の保証はできません。
 ほかのACアドオンの使用を検討してください。
 バグ報告は[discord](https://discord.gg/4xdzEQwjzp)にてお願いいたします。
+--このアドオンはGPL-3.0です。--
 
 ## 導入方法
 
@@ -34,8 +35,8 @@ Ender-ACは、Minecraft Bedrock Edition（統合版）向けのチート検知�
 
 ## Reference
 
-1. [TNAntiCheat](https://github.com/tutinoko2048/TNAntiCheat): scaffold, Inventory Management, ResetData, UI Design
-2. [Scythe AntiCheat](https://github.com/Scythe-Anticheat/Scythe-AntiCheat): Killaura
+1. [TNAntiCheat](https://github.com/tutinoko2048/TNAntiCheat) (GPL-3.0): scaffold, Inventory Management, ResetData, UI Design
+2. [Scythe AntiCheat](https://github.com/Scythe-Anticheat/Scythe-AntiCheat) (GPL-3.0): Killaura
 
 ## debugger
 
