@@ -13,8 +13,6 @@ Ender-ACは、Minecraft Bedrock Edition（統合版）向けのチート検知�
 ほかのACアドオンの使用を検討してください。
 バグ報告は[discord](https://discord.gg/4xdzEQwjzp)にてお願いいたします。
 
---本アドオンは GPL-3.0 で公開されています--
-
 ## 導入方法
 
 1. [Releases](https://github.com/kotoribako2511/Ender-AC_2.0---PreRelease/releases) から `.mcpack` をダウンロード
@@ -44,3 +42,7 @@ Ender-ACは、Minecraft Bedrock Edition（統合版）向けのチート検知�
 1. Choppyw
 2. meron2058
 3. ZUZUx29
+
+## License
+
+--本アドオンは GPL-3.0 で公開されています--
