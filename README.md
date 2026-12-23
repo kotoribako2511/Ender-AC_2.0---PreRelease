@@ -34,7 +34,7 @@ Ender-ACは、Minecraft Bedrock Edition（統合版）向けのチート検知�
 
 ## Reference
 
-1. [TNAntiCheat](https://github.com/tutinoko2048/TNAntiCheat) (GPL-3.0): scaffold, InstaBreak, Inventory Management, ResetData, UI Design
+1. [TNAntiCheat](https://github.com/tutinoko2048/TNAntiCheat) (GPL-3.0): scaffold, InstaBreak, Inventory Management, ResetData
 2. [Scythe AntiCheat](https://github.com/Scythe-Anticheat/Scythe-AntiCheat) (GPL-3.0): Killaura
 
 ## debugger
