@@ -1,11 +1,10 @@
-import { world, system, EntityRidingComponent, InputPermissionCategory, Player, PlayerPlaceBlockBeforeEvent, PlayerBreakBlockBeforeEvent, ItemStack, ItemUseBeforeEvent, InputButton } from "@minecraft/server";
-import { beforeEvents, transferPlayer } from "@minecraft/server-admin";
+import { world, system, EntityRidingComponent, InputPermissionCategory, Player, PlayerPlaceBlockBeforeEvent, PlayerBreakBlockBeforeEvent, ItemUseBeforeEvent, } from "@minecraft/server";
+import { beforeEvents } from "@minecraft/server-admin";
 import { getPlayerData, TPSCalculator, WorldUtils } from "./util/util.js";
 import { currentConfig, BanManager, ConfigManager, MuteManager } from "./data/config.js";
 import { BlockLogManager, PlayerAccessLogManager, AdminActionLogManager } from "./log.js";
-import { checkBlockPlace, checkNukerBefore, processNukerTick, checkInstaBreak } from "./checks/block/index.js";
 import { checkReachBreak, checkHit, processCombatTick, checkReachPlace } from "./checks/combat.js";
-import { processMovementTick } from "./checks/movement/index.js";
+import { processMovementTick, resetNofall, resetAllFlags } from "./checks/movement/index.js";
 import { onScaffoldPlace, updateScaffoldLastLocation, processScaffoldTick, resetScaffoldState } from "./checks/movement/scaffold.js";
 import { processItemTick, AutoTotem, processAutoTotemTick, processItemEntityTick } from "./checks/item/index.js";
 import { checkChat } from "./checks/chat.js";
@@ -15,7 +14,6 @@ import { AFKkick, ChangeGameMode, checkAutoDeop } from "./checks/system.js";
 import { handleAsyncPlayerJoin, handlePlayerJoin, handlePlayerSpawn, handleJoinPlayerLeave, SpawnWaitTick } from "./checks/join.js";
 import { handleCommandRegistry } from "./command/command.js";
 import { PermissionManager, DetectionType, handlePermissionPlayerLeave, cleanPermissionCache } from "./permission.js";
-import { resetAllFlags } from "./checks/movement/flags.js";
 import { ACState } from "./state.js";
 import { safeCall } from "./util/safe.js";
 import { isRiptideEnvironment, isRiptideItem } from "./checks/movement/teleport.js";
@@ -24,8 +22,19 @@ import {
     MC_ITEM,
     MC_PLAYER,
 } from "./util/constants.js";
+import {
+    checkBlockPlace,
+    checkNukerABefore,
+    processNukerATick,
+    checkInstaBreakA,
+    checkNukerBDone,
+    checkNukerBStart,
+    checkNukerBCancel,
+    processNukerBTick,
+    resetNukerBState,
+    checkAirPlace
+} from "./checks/block/index.js";
 import { PlayerCameraUI } from "./ui/player/camera.js";
-import { checkAirPlace } from "./checks/block/place.js";
 import { LandProtectManager } from "./checks/landProtect.js";
 
 // --- システム・定期処理 ---
@@ -62,8 +71,8 @@ class StrategyPipeline<T> {
 }
 
 const inspectUiCooldown = new Set<string>();
-
 const blockPlacePipeline = new StrategyPipeline<PlayerPlaceBlockBeforeEvent>();
+
 blockPlacePipeline.add(ev => {
     if (BlockLogManager.isInspectMode(ev.player)) {
         ev.cancel = true;
@@ -133,11 +142,15 @@ blockBreakPipeline.add(ev => {
         return false;
     }
 })
-    .add(ev => checkInstaBreak(ev))
+    .add(ev => checkInstaBreakA(ev))
     .add(ev => {
         const data = getPlayerData(ev.player);
-        checkNukerBefore(ev, data);
+        checkNukerABefore(ev, data);
         checkReachBreak(ev);
+        if (!ev.cancel) {
+            const loc = ev.block.location;
+            checkNukerBDone(ev.player, data, Math.floor(loc.x), Math.floor(loc.y), Math.floor(loc.z), ev.block.dimension.id);
+        }
     })
     .add(ev => {
         if (currentConfig.CoreProtect?.enabled && !ev.cancel) {
@@ -209,9 +222,9 @@ playerTickPipeline
 
         processMovementTick(ctx.player, data, loc, isSpecialMovement, ctx.nowTick, isRiding);
         processCombatTick(ctx.player, data, ctx.nowTick);
-        processNukerTick(ctx.player, data, currentConfig.Nuker, ctx.nowTick);
+        processNukerATick(ctx.player, data, currentConfig.Nuker, ctx.nowTick);
+        processNukerBTick(ctx.player, data, ctx.nowTick);
         processItemTick(ctx.player, ctx.nowTick, equippable);
-        processAutoTotemTick(ctx.player, data, ctx.nowTick, equippable);
 
         processScaffoldTick(ctx.player, ctx.nowTick);
         updateScaffoldLastLocation(ctx.player);
@@ -329,15 +342,9 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
     data.flyA.length = 0;
     data.flyAY.length = 0;
     data.BDSfly.BDSfly.length = 0;
+    resetNofall(data);
     resetAllFlags(data);
-    data.Nofall.isFallingFlag = false;
-    data.Nofall.isslowFall.length = 0;
-    data.Nofall.isChecking = false;
-    data.Nofall.tookFallDamage = false;
-    data.Nofall.spoofScore = 0;
-    data.Nofall.lastComputedTick = -1;
-    data.Nofall.forceServerFalling = false;
-    data.Nofall.forceServerFallingUntilTick = 0;
+    resetNukerBState(data);
     resetScaffoldState(player);
 
     data.teleport.isDead = false;
@@ -369,6 +376,33 @@ world.afterEvents.playerPlaceBlock.subscribe(ev => {
 world.beforeEvents.playerBreakBlock.subscribe(ev => {
     if (!ACState.enabled) return;
     blockBreakPipeline.execute(ev);
+});
+
+world.afterEvents.playerBreakBlock.subscribe(ev => {
+    if (!ACState.enabled) return;
+    const player = ev.player;
+    if (!player?.isValid) return;
+    const data = getPlayerData(player);
+    const loc = ev.block.location;
+    checkNukerBDone(player, data, Math.floor(loc.x), Math.floor(loc.y), Math.floor(loc.z), ev.block.dimension.id);
+});
+
+world.afterEvents.playerStartBreakingBlock.subscribe((ev) => {
+    if (!ACState.enabled) return;
+    const player = ev.player;
+    if (!player?.isValid) return;
+    const data = getPlayerData(player);
+    const loc = ev.block.location;
+    checkNukerBStart(player, data, Math.floor(loc.x), Math.floor(loc.y), Math.floor(loc.z), ev.block.dimension.id);
+});
+
+world.afterEvents.playerCancelBreakingBlock.subscribe((ev) => {
+    if (!ACState.enabled) return;
+    const player = ev.player;
+    if (!player?.isValid) return;
+    const data = getPlayerData(player);
+    const loc = ev.block.location;
+    checkNukerBCancel(player, data, Math.floor(loc.x), Math.floor(loc.y), Math.floor(loc.z), ev.block.dimension.id);
 });
 
 world.beforeEvents.chatSend.subscribe(ev => {
@@ -551,16 +585,11 @@ world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
     const data = getPlayerData(player);
     data.lastLocation = undefined;
     data.lastLandProtectLoc = undefined;
-    data.Nofall.isFallingFlag = false;
-    data.Nofall.isChecking = false;
-    data.Nofall.tookFallDamage = true;
-    data.Nofall.spoofScore = 0;                      
-    data.Nofall.lastComputedTick = -1;               
-    data.Nofall.forceServerFalling = false;          
-    data.Nofall.forceServerFallingUntilTick = 0;     
     data.flyA.length = 0;
     data.flyAY.length = 0;
     data.BDSfly.BDSfly.length = 0;
+    resetNofall(data);
+    resetNukerBState(data);
     resetAllFlags(data);
     resetScaffoldState(player);
 
@@ -584,6 +613,17 @@ world.afterEvents.playerSwingStart.subscribe(({ player }) => {
 world.afterEvents.effectAdd.subscribe(ev => {
     if (!ACState.enabled) return;
     AutoTotem(ev, system.currentTick);
+});
+
+world.afterEvents.playerInventoryItemChange.subscribe(ev => {
+    if (!ACState.enabled) return;
+    const player = ev.player;
+    if (!player?.isValid) return;
+    if (!currentConfig.AutoTotem.enabled) return;
+    if (PermissionManager.shouldSkipDetection(player, DetectionType.AutoTotem)) return;
+    const data = getPlayerData(player);
+    const equippable = player.getComponent("equippable");
+    processAutoTotemTick(player, data, system.currentTick, equippable);
 });
 
 world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => {

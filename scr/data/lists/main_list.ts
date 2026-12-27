@@ -116,6 +116,11 @@ export const DefaultConfig: ACConfig = {
     Nuker: {
         enabled: true, maxBlocks: 5,
         punish: { type: "kick", seconds: 30 },
+        bEnabled: true,
+        bPunish: { type: "kick", seconds: 30 },
+        bFlagThreshold: 3,
+        bFlagDecayTicks: 60,
+        bFlagDecayAmount: 1,
     },
     BlockPlace: {
         enabled: true,

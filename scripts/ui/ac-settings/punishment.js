@@ -75,6 +75,7 @@ function buildPunishmentCategories() {
     ];
     const world = [
         { label: "Nuker", get: () => ({ p: c.Nuker.punish.type, t: c.Nuker.punish.seconds }), set: (p, tt) => { c.Nuker.punish.type = p; c.Nuker.punish.seconds = tt; } },
+        { label: "Nuker/B", get: () => ({ p: c.Nuker.bPunish.type, t: c.Nuker.bPunish.seconds }), set: (p, tt) => { c.Nuker.bPunish.type = p; c.Nuker.bPunish.seconds = tt; } },
         { label: "InstaBreak", get: () => ({ p: c.InstaBreak.punish.type, t: c.InstaBreak.punish.seconds }), set: (p, tt) => { c.InstaBreak.punish.type = p; c.InstaBreak.punish.seconds = tt; } },
     ];
     return [
@@ -188,7 +189,7 @@ export class PunishmentUI {
         const recommendedSafe = new Set([
             "Fly A", "Fly C", "Fly G", "AirJump (BDSFly)", "Speed", "Scaffold",
             "Nofall OnGroundSpoof", "Step", "NoClip", "FastFall", "NoSlow", "AirSwim",
-            "Nuker",
+            "Nuker", "Nuker/B",
         ]);
         const recommendedNotify = new Set([
             "Nofall A-beta", "Nofall SlowFall", "Phase",

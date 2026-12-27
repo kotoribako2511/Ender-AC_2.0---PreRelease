@@ -3,7 +3,7 @@ import { currentConfig, illegalInstaBreakSet } from "../../data/config.js";
 import { PermissionManager, DetectionType } from "../../permission.js";
 import { executePunishment } from "../../util/punishment.js";
 
-export function checkInstaBreak(ev: PlayerBreakBlockBeforeEvent): void {
+export function checkInstaBreakA(ev: PlayerBreakBlockBeforeEvent): void {
     const cfg = currentConfig.InstaBreak;
     if (!cfg?.enabled) return;
     const { player, block } = ev;

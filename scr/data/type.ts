@@ -236,6 +236,19 @@ export interface BDSFly {
     bdsflyFlag: FlagState;
 }
 
+export interface NukerPendingStart {
+    x: number;
+    y: number;
+    z: number;
+    dim: string;
+    tick: number;
+}
+
+export interface Nuker {
+    BFlag: FlagState;
+    PendingStarts: NukerPendingStart[];
+}
+
 export class ACPlayer {
     public readonly player: Player;
     public moving: MovingData;
@@ -270,6 +283,7 @@ export class ACPlayer {
     public lastLandProtectLoc?: Vector3;
     public airSwimFlag: FlagState;
     public noSlowFlag: FlagState;
+    public nuker: Nuker;
 
     constructor(player: Player) {
         this.player = player;
@@ -343,6 +357,10 @@ export class ACPlayer {
         this.lastLandProtectLoc = undefined;
         this.airSwimFlag = { vl: 0, lastFlagTick: 0 };
         this.noSlowFlag = { vl: 0, lastFlagTick: 0 };
+        this.nuker = {
+            BFlag: { vl: 0, lastFlagTick: 0 },
+            PendingStarts: [],
+        };
     }
 }
 
@@ -506,6 +524,11 @@ export interface NukerConfig {
     enabled: boolean;
     maxBlocks: number;
     punish: PunishmentPair;
+    bEnabled: boolean;
+    bPunish: PunishmentPair;
+    bFlagThreshold: number;
+    bFlagDecayTicks: number;
+    bFlagDecayAmount: number;
 }
 
 export interface BlockPlaceConfig {

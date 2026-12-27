@@ -9,6 +9,8 @@ import { checkNofall } from "./nofall.js";
 import { checkNoClip, checkPhase } from "./noclip.js";
 import { checkTeleport } from "./teleport.js";
 import { hasSpecialEffect, hasSpeedEffect, isKnockbackImmune, isOnIce, isOnBouncy, isInBubbleColumn, isInSpecialSlowBlock, hasElytraEquipped, } from "./helpers.js";
+export { resetNofall } from "./nofall.js";
+export { resetAllFlags } from "./flags.js";
 export function processMovementTick(player, data, loc, isSpecialMovement, nowTick, isRiding) {
     if (data.teleport.knockbackGraceActive) {
         if (data.teleport.knockbackWasInAir && player.isOnGround) {

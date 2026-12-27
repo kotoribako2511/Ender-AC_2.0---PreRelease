@@ -71,5 +71,9 @@ export class ACPlayer {
         this.lastLandProtectLoc = undefined;
         this.airSwimFlag = { vl: 0, lastFlagTick: 0 };
         this.noSlowFlag = { vl: 0, lastFlagTick: 0 };
+        this.nuker = {
+            BFlag: { vl: 0, lastFlagTick: 0 },
+            PendingStarts: [],
+        };
     }
 }

@@ -272,3 +272,13 @@ export function checkNofall(player, data, loc, isSpecialMovement, nowTick, gm, i
     checkOnGroundSpoof(player, data, loc, isOnGround, isFalling, nowTick);
     checkSlowFall(player, data, loc, isSpecialMovement, isFalling, nowTick);
 }
+export function resetNofall(data) {
+    data.Nofall.isFallingFlag = false;
+    data.Nofall.isslowFall.length = 0;
+    data.Nofall.isChecking = false;
+    data.Nofall.tookFallDamage = false;
+    data.Nofall.spoofScore = 0;
+    data.Nofall.lastComputedTick = -1;
+    data.Nofall.forceServerFalling = false;
+    data.Nofall.forceServerFallingUntilTick = 0;
+}

@@ -20,6 +20,10 @@ import {
     hasElytraEquipped,
 } from "./helpers.js";
 
+export { resetNofall } from "./nofall.js"
+export { resetAllFlags } from "./flags.js"
+export { } from "./scaffold.js"
+
 export function processMovementTick(player: Player, data: ACPlayer, loc: Vector3, isSpecialMovement: boolean, nowTick: number, isRiding: boolean): void {
     if (data.teleport.knockbackGraceActive) {
         if (data.teleport.knockbackWasInAir && player.isOnGround) {
@@ -40,7 +44,7 @@ export function processMovementTick(player: Player, data: ACPlayer, loc: Vector3
     if (data.teleport.knockbackGraceActive) {
         data.teleport.knockbackGraceActive = false;
     }
-    
+
     const gm = player.getGameMode();
     const isSurvival = gm !== GameMode.Creative && gm !== GameMode.Spectator;
     const isOnGround = player.isOnGround;

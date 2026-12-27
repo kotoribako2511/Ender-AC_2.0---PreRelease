@@ -2,7 +2,7 @@ import { GameMode } from "@minecraft/server";
 import { currentConfig, illegalInstaBreakSet } from "../../data/config.js";
 import { PermissionManager, DetectionType } from "../../permission.js";
 import { executePunishment } from "../../util/punishment.js";
-export function checkInstaBreak(ev) {
+export function checkInstaBreakA(ev) {
     const cfg = currentConfig.InstaBreak;
     if (!cfg?.enabled)
         return;

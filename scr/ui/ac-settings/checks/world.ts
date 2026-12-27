@@ -9,14 +9,25 @@ export class WorldCheckMenus {
         const n = currentConfig.Nuker;
         new ModalFormData()
             .title(t("§lNuker 設定", "§lNuker Settings"))
-            .toggle(t("有効", "Enabled"), { defaultValue: n.enabled })
-            .textField("MaxBlocks", "5", { defaultValue: n.maxBlocks.toString() })
+            .toggle(t("§lNuker/A 有効 (一括破壊)", "§lNuker/A Enabled (bulk break)"), { defaultValue: n.enabled })
+            .textField("A - MaxBlocks", "5", { defaultValue: n.maxBlocks.toString() })
+            .toggle(t("§lNuker/B 有効 (連続スタート)", "§lNuker/B Enabled (continuous start)"), { defaultValue: n.bEnabled })
+            .textField("B - FlagThreshold", "3", { defaultValue: n.bFlagThreshold.toString() })
+            .textField("B - FlagDecayTicks", "60", { defaultValue: n.bFlagDecayTicks.toString() })
+            .textField("B - FlagDecayAmount", "1", { defaultValue: n.bFlagDecayAmount.toString() })
             .show(player)
             .then(({ canceled, formValues }) => {
                 if (canceled || !formValues) return back();
+                const [enabled, maxBlocksRaw, bEnabled, bThrRaw, bDecayRaw, bAmtRaw, bWindowRaw] = formValues as [
+                    boolean, string, boolean, string, string, string, string,
+                ];
                 patchConfig("Nuker", {
-                    enabled: Boolean(formValues[0]),
-                    maxBlocks: Number(formValues[1]) || 5,
+                    enabled: Boolean(enabled),
+                    maxBlocks: Number(maxBlocksRaw) || 5,
+                    bEnabled: Boolean(bEnabled),
+                    bFlagThreshold: Math.max(1, Number(bThrRaw) || 3),
+                    bFlagDecayTicks: Math.max(1, Number(bDecayRaw) || 60),
+                    bFlagDecayAmount: Math.max(1, Number(bAmtRaw) || 1),
                 });
                 saveAndBack(player, "§aNuker設定を保存しました。", "§aNuker settings saved.", () => back());
             });
@@ -59,8 +70,8 @@ export class WorldCheckMenus {
                 illegalBlocks: newIllegal,
                 resetBlocks: newReset,
                 airPlace: {
-                    ...airPlaceCfg, 
-                    enabled: airPlaceEnabled, 
+                    ...airPlaceCfg,
+                    enabled: airPlaceEnabled,
                 }
             });
             saveAndBack(

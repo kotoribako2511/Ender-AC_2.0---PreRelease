@@ -36,6 +36,7 @@ export function resetAllFlags(data: ACPlayer): void {
     resetFlagState(data.BDSfly.bdsflyFlag);
     resetFlagState(data.airSwimFlag);
     resetFlagState(data.noSlowFlag);
+    resetFlagState(data.nuker.BFlag);
 }
 
 export function resetMovementState(data: ACPlayer): void {

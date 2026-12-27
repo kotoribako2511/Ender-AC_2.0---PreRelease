@@ -50,7 +50,11 @@ export class ACSettingsUI {
             },
             { name: acSettingButtons.NoClip, status: this.getStatusText(c.NoClip.enabled), handler: (p) => MovementCheckMenus.showNoClipMenu(p, () => this.showACSettingsMenu(p)) },
             { name: acSettingButtons.Phase, status: this.getStatusText(c.Phase.enabled), handler: (p) => MovementCheckMenus.showPhaseMenu(p, () => this.showACSettingsMenu(p)) },
-            { name: acSettingButtons.Nuker, status: this.getStatusText(c.Nuker.enabled), handler: (p) => WorldCheckMenus.showNukerMenu(p, () => this.showACSettingsMenu(p)) },
+            {
+                name: acSettingButtons.Nuker,
+                status: this.getStatusText(c.Nuker.enabled || c.Nuker.bEnabled, [c.Nuker.enabled, c.Nuker.bEnabled]),
+                handler: (p) => WorldCheckMenus.showNukerMenu(p, () => this.showACSettingsMenu(p)),
+            },
             { name: acSettingButtons.BlockPlace, status: this.getStatusText(c.BlockPlace.enabled, [c.BlockPlace.resetData, (c.BlockPlace.illegalBlocks?.length > 0), c.BlockPlace.airPlace.enabled, c.BlockPlace.illegalcontainer, c.BlockPlace.illegalPlace]), handler: (p) => WorldCheckMenus.showBlockPlaceMenu(p, () => this.showACSettingsMenu(p)) },
             {
                 name: acSettingButtons.IllegalItem,
