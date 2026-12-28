@@ -5,6 +5,7 @@ import { PermissionManager, DetectionType } from "../../permission.js";
 import { executePunishment } from "../../util/punishment.js";
 import { addFlag, decayFlag } from "../movement/flags.js";
 import { TPSCalculator } from "../../util/tps.js";
+import { safeCall } from "../../util/safe.js";
 
 const B_GRACE_TICKS = 8;
 const MAX_PENDING_STARTS = 4;
@@ -67,14 +68,16 @@ export function processNukerBTick(player: Player, data: ACPlayer, nowTick: numbe
 
     const vl = addFlag(flag, nowTick);
     if (vl >= cfg.bFlagThreshold) {
+        safeCall(() => player.addTag("nuker"));
         executePunishment({
             player,
-            detection: "Nuker/B",
+            detection: "Nuker/B - beta",
             punishment: cfg.bPunish.type,
             tempkickSeconds: cfg.bPunish.seconds,
             reason: `[ vl: ${vl}, pending: ${pending.length} ]`,
             broadcast: false,
         });
+
         flag.vl = 0;
         flag.lastFlagTick = 0;
     }

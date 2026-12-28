@@ -14,7 +14,7 @@ import { AFKkick, ChangeGameMode, checkAutoDeop } from "./checks/system.js";
 import { handleAsyncPlayerJoin, handlePlayerJoin, handlePlayerSpawn, handleJoinPlayerLeave, SpawnWaitTick } from "./checks/join.js";
 import { handleCommandRegistry } from "./command/command.js";
 import { PermissionManager, DetectionType, handlePermissionPlayerLeave, cleanPermissionCache } from "./permission.js";
-import { ACState } from "./state.js";
+import { ACState, t } from "./state.js";
 import { safeCall } from "./util/safe.js";
 import { isRiptideEnvironment, isRiptideItem } from "./checks/movement/teleport.js";
 import {
@@ -414,7 +414,10 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     if (!ACState.enabled) return;
     if (currentConfig.LandProtect?.enabled && !LandProtectManager.canInteract(ev.player, ev.block.location, ev.block.dimension.id)) {
         ev.cancel = true;
-        ev.player.sendMessage(`${currentConfig.System.prefix} §cこの土地ではインタラクトできません。`);
+        ev.player.sendMessage(
+            `${currentConfig.System.prefix} 
+            ${t("§cこの土地ではインタラクトできません。", "§c You cannot interact with this land.")}`
+        );
         return;
     }
     if (processEntityPlace(ev.player, ev.itemStack)) ev.cancel = true;
@@ -424,7 +427,10 @@ world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
     if (!ACState.enabled) return;
     if (currentConfig.LandProtect?.enabled && !LandProtectManager.canInteract(ev.player, ev.target.location, ev.target.dimension.id)) {
         ev.cancel = true;
-        ev.player.sendMessage(`${currentConfig.System.prefix} §cこの土地ではエンティティとインタラクトできません。`);
+        ev.player.sendMessage(
+            `${currentConfig.System.prefix} 
+            ${t("§cこの土地ではエンティティにインタラクトできません。", "§c You cannot interact with entities on this land.")}`
+        );
     }
 });
 

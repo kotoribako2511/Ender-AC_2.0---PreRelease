@@ -106,7 +106,7 @@ export const DefaultConfig = {
         enabled: true, maxBlocks: 5,
         punish: { type: "kick", seconds: 30 },
         bEnabled: true,
-        bPunish: { type: "kick", seconds: 30 },
+        bPunish: { type: "notify", seconds: 30 },
         bFlagThreshold: 3,
         bFlagDecayTicks: 60,
         bFlagDecayAmount: 1,

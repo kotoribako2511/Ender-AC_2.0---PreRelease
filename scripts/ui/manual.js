@@ -167,7 +167,7 @@ export class ManualUI {
                     "§7AutoClicker    自動クリック (CPS)\n" +
                     "§7AutoTotem      自動トーテム装備\n\n" +
                     "§l§e[World 系]\n" +
-                    "§7Nuker          範囲破壊\n" +
+                    "§7Nuker          範囲破壊 (A / B)\n" +
                     "§7InstaBreak     保護ブロックの即時破壊\n" +
                     "§7BlockPlace     不正ブロックの設置 (ID, ResetData, Inventory, AirPlace)\n" +
                     "§7Illegal Item   不正アイテムの所持 (ID, Amount, Enchant, Name, EntityItem)\n" +
@@ -411,7 +411,7 @@ export class ManualUI {
                     "§7AutoClicker    Auto-clicker (CPS)\n" +
                     "§7AutoTotem      Auto totem equip\n\n" +
                     "§l§e[World]\n" +
-                    "§7Nuker          Area destruction\n" +
+                    "§7Nuker          Area destruction (A / B)\n" +
                     "§7InstaBreak     Instant break of protected blocks\n" +
                     "§7BlockPlace     Illegal block placement (ID, ResetData, Inventory, AirPlace)\n" +
                     "§7Illegal Item   Possession of illegal items (ID, Amount, Enchant, Name, EntityItem)\n" +
