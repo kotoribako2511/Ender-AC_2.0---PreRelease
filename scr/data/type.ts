@@ -284,6 +284,8 @@ export class ACPlayer {
     public airSwimFlag: FlagState;
     public noSlowFlag: FlagState;
     public nuker: Nuker;
+    public speedAFlag: FlagState;
+    public speedBFlag: FlagState;
 
     constructor(player: Player) {
         this.player = player;
@@ -361,6 +363,8 @@ export class ACPlayer {
             BFlag: { vl: 0, lastFlagTick: 0 },
             PendingStarts: [],
         };
+        this.speedAFlag = { vl: 0, lastFlagTick: 0 };
+        this.speedBFlag = { vl: 0, lastFlagTick: 0 };
     }
 }
 
@@ -426,9 +430,16 @@ export interface NoSwingConfig {
 
 export interface SpeedConfig {
     enabled: boolean;
-    limit: number;
+    A_limit: number;
+    B_limit: number;
     freezeTicks: number;
     punish: PunishmentPair;
+    A_flagThreshold: number;
+    A_flagDecayTicks: number;
+    A_flagDecayAmount: number;
+    B_flagThreshold: number;
+    B_flagDecayTicks: number;
+    B_flagDecayAmount: number;
 }
 
 export interface FlyVariantConfig {

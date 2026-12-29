@@ -5,7 +5,7 @@ import { decayFlag, resetMovementState } from "./flags.js";
 import { checkContradictions } from "./contradiction.js";
 import { checkFastFall, checkNoSlow, checkAirSwim, checkStep } from "./ground.js";
 import { checkFlyA, checkFlyC, checkFlyG, checkBDSFly } from "./fly.js";
-import { checkSpeed } from "./speed.js";
+import { checkSpeedA, checkSpeedB } from "./speed.js";
 import { checkNofall } from "./nofall.js";
 import { checkNoClip, checkPhase } from "./noclip.js";
 import { checkTeleport } from "./teleport.js";
@@ -107,13 +107,18 @@ export function processMovementTick(player: Player, data: ACPlayer, loc: Vector3
     const inSlow = isInSpecialSlowBlock(player, loc);
     const elytra = hasElytraEquipped(player);
 
+    const speedADetected = checkSpeedA(player, data, isGliding, speedSq, hasSpeed, onIce, isRiding, inBubble, isImmune);
+    if (!speedADetected) {
+        checkSpeedB(player, data, isGliding, vxzSq, hasSpeed, onIce, isRiding, inBubble, isImmune);
+    }
+
     checkFlyA(player, data, loc, isOnGround, isGliding, isSpecialMovement, speedY, hasEffect, elytra, nowTick);
     checkFlyC(player, data);
     checkFlyG(player, data, elytra);
     checkBDSFly(player, data, loc, isSpecialMovement, speedY, hasEffect);
-    checkSpeed(player, data, isGliding, speedSq, hasSpeed, onIce, isRiding, inBubble, isImmune);
     checkNofall(player, data, loc, isSpecialMovement, nowTick, gm, isOnGround, hasEffect);
     checkStep(player, data, loc, isSpecialMovement, movingSpeed, speedY, isOnGround);
     checkNoClip(player, data, loc, isSpecialMovement, speedY, isOnGround);
     checkPhase(player, loc, movingSpeed, onBouncy, inSlow, isOnGround, isGliding);
+
 }

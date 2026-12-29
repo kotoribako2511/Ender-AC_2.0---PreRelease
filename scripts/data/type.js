@@ -75,5 +75,7 @@ export class ACPlayer {
             BFlag: { vl: 0, lastFlagTick: 0 },
             PendingStarts: [],
         };
+        this.speedAFlag = { vl: 0, lastFlagTick: 0 };
+        this.speedBFlag = { vl: 0, lastFlagTick: 0 };
     }
 }

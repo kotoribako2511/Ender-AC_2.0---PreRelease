@@ -11,15 +11,29 @@ export class MovementCheckMenus {
         new ModalFormData()
             .title(t("§lSpeed 設定", "§lSpeed Settings"))
             .toggle(t("有効", "Enabled"), { defaultValue: c.enabled })
-            .textField(`Limit [実効値: ${TPSCalculator.scaleMultiply(c.limit).toFixed(2)}]`, "2.8", { defaultValue: c.limit.toString() })
+            .textField(`A - Velocity Limit [実効値: ${TPSCalculator.scaleMultiply(c.A_limit).toFixed(2)}]`, "1.3", { defaultValue: c.A_limit.toString() })
+            .textField("A - FlagThreshold", "10", { defaultValue: c.A_flagThreshold.toString() })
+            .textField("A - FlagDecayTicks", "60", { defaultValue: c.A_flagDecayTicks.toString() })
+            .textField("A - FlagDecayAmount", "1", { defaultValue: c.A_flagDecayAmount.toString() })
+            .textField(`B - CoordDiff Limit [実効値: ${TPSCalculator.scaleMultiply(c.B_limit).toFixed(2)}]`, "2.0", { defaultValue: c.B_limit.toString() })
+            .textField("B - FlagThreshold", "10", { defaultValue: c.B_flagThreshold.toString() })
+            .textField("B - FlagDecayTicks", "60", { defaultValue: c.B_flagDecayTicks.toString() })
+            .textField("B - FlagDecayAmount", "1", { defaultValue: c.B_flagDecayAmount.toString() })
             .textField("Freeze (ticks)", "200", { defaultValue: c.freezeTicks.toString() })
             .show(player)
             .then(({ canceled, formValues }) => {
                 if (canceled || !formValues) return back();
                 patchConfig("Speed", {
                     enabled: Boolean(formValues[0]),
-                    limit: Number(formValues[1]) || 2.8,
-                    freezeTicks: Number(formValues[2]) || 200,
+                    A_limit: Number(formValues[1]) || 2.2,
+                    A_flagThreshold: Number(formValues[2]) || 10,
+                    A_flagDecayTicks: Number(formValues[3]) || 60,
+                    A_flagDecayAmount: Number(formValues[4]) || 1,
+                    B_limit: Number(formValues[5]) || 2.8,
+                    B_flagThreshold: Number(formValues[6]) || 10,
+                    B_flagDecayTicks: Number(formValues[7]) || 60,
+                    B_flagDecayAmount: Number(formValues[8]) || 1,
+                    freezeTicks: Number(formValues[9]) || 200,
                 });
                 saveAndBack(player, "§aSpeed設定を保存しました。", "§aSpeed settings saved.", () => back());
             });
@@ -58,7 +72,7 @@ export class MovementCheckMenus {
                     flyG: {
                         enabled: Boolean(formValues[7]),
                         freezeTicks: Number(formValues[8]) || 200,
-                        punish: f.flyG.punish, 
+                        punish: f.flyG.punish,
                     },
                 });
                 saveAndBack(player, "§aFly設定を保存しました。", "§aFly settings saved.", () => back());

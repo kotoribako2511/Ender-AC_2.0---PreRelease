@@ -34,6 +34,8 @@ export function resetAllFlags(data) {
     resetFlagState(data.airSwimFlag);
     resetFlagState(data.noSlowFlag);
     resetFlagState(data.nuker.BFlag);
+    resetFlagState(data.speedAFlag);
+    resetFlagState(data.speedBFlag);
 }
 export function resetMovementState(data) {
     data.moving.Speed = 0;

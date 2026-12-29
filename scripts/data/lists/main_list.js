@@ -40,8 +40,14 @@ export const DefaultConfig = {
         place: { type: "notify", seconds: 30 },
     },
     Speed: {
-        enabled: true, limit: 2.8, freezeTicks: 200,
+        enabled: true, A_limit: 1.3, B_limit: 2.0, freezeTicks: 200,
         punish: { type: "freeze_setback", seconds: 30 },
+        A_flagThreshold: 15,
+        A_flagDecayTicks: 60,
+        A_flagDecayAmount: 1,
+        B_flagThreshold: 15,
+        B_flagDecayTicks: 60,
+        B_flagDecayAmount: 1,
     },
     Fly: {
         flyA: { enabled: true, freezeTicks: 200, punish: { type: "freeze_setback", seconds: 30 } },
