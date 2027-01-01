@@ -1,9 +1,9 @@
-import { world, system, EntityRidingComponent, InputPermissionCategory, } from "@minecraft/server";
+import { world, system, EntityRidingComponent, InputPermissionCategory, EquipmentSlot, } from "@minecraft/server";
 import { beforeEvents } from "@minecraft/server-admin";
 import { getPlayerData, TPSCalculator, WorldUtils } from "./util/util.js";
 import { currentConfig, BanManager, ConfigManager, MuteManager } from "./data/config.js";
 import { BlockLogManager, PlayerAccessLogManager, AdminActionLogManager } from "./log.js";
-import { checkReachBreak, checkHit, processCombatTick, checkReachPlace } from "./checks/combat.js";
+import { checkKillauraMHit, checkReachHit, checkReachBreak, checkReachPlace, processAutoClickerTick, processNoswingTick } from "./checks/combat/index.js";
 import { processMovementTick, resetNofall, resetAllFlags } from "./checks/movement/index.js";
 import { onScaffoldPlace, updateScaffoldLastLocation, processScaffoldTick, resetScaffoldState } from "./checks/movement/scaffold.js";
 import { processItemTick, AutoTotem, processAutoTotemTick, processItemEntityTick } from "./checks/item/index.js";
@@ -186,7 +186,7 @@ playerTickPipeline
         data.lastRotation = { x: currentRot.x, y: currentRot.y };
     }
     if (ctx.player.isOnGround)
-        data.lastOnGround_loc = loc;
+        data.lastOnGround_loc = { x: loc.x, y: loc.y, z: loc.z };
     if (isRiding) {
         data.Lock.Ride = false;
         system.runTimeout(() => {
@@ -200,7 +200,8 @@ playerTickPipeline
         }, Math.floor(currentConfig.System.lockTimeoutMs / MS_PER_TICK));
     }
     processMovementTick(ctx.player, data, loc, isSpecialMovement, ctx.nowTick, isRiding);
-    processCombatTick(ctx.player, data, ctx.nowTick);
+    processAutoClickerTick(ctx.player, data, ctx.nowTick);
+    processNoswingTick(ctx.player, data, ctx.nowTick);
     processNukerATick(ctx.player, data, currentConfig.Nuker, ctx.nowTick);
     processNukerBTick(ctx.player, data, ctx.nowTick);
     processItemTick(ctx.player, ctx.nowTick, equippable);
@@ -211,7 +212,7 @@ playerTickPipeline
         data.teleport.justRolledBack = false;
     }
     else {
-        data.lastLocation = loc;
+        data.lastLocation = { x: loc.x, y: loc.y, z: loc.z };
     }
     PermissionManager.updateNameCache(ctx.player);
 })
@@ -241,7 +242,7 @@ playerTickPipeline
         player.sendMessage(`${currentConfig.System.prefix} §cこのエリアには侵入できません。`);
     }
     else {
-        data.lastLandProtectLoc = loc;
+        data.lastLandProtectLoc = { x: loc.x, y: loc.y, z: loc.z };
     }
 });
 const ItemUsePipeline = new StrategyPipeline();
@@ -480,7 +481,18 @@ world.beforeEvents.playerGameModeChange.subscribe(({ player, fromGameMode, toGam
 world.afterEvents.entityHitEntity.subscribe(ev => {
     if (!ACState.enabled)
         return;
-    checkHit(ev);
+    if (ev.damagingEntity.typeId !== MC_PLAYER)
+        return;
+    const player = ev.damagingEntity;
+    const target = ev.hitEntity;
+    const data = getPlayerData(player);
+    const cfg = currentConfig;
+    const weapon = player.getComponent("equippable")?.getEquipmentSlot(EquipmentSlot.Mainhand).getItem();
+    data.Nofall.isFallingFlag = weapon?.typeId !== "minecraft:mace";
+    data.Noswing.hit_tick = system.currentTick;
+    data.cps.unshift(system.currentTick);
+    checkKillauraMHit(data, player, target, cfg, weapon);
+    checkReachHit(data, player, target, cfg);
 });
 world.beforeEvents.entityHurt.subscribe(({ damageSource, hurtEntity }) => {
     if (!ACState.enabled)
